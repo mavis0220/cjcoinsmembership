@@ -15,15 +15,6 @@
     .aurora-card {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #f97316 100%);
     }
-    .tab-active {
-      border-bottom: 3px solid #2563eb;
-      color: #1d4ed8;
-      font-weight: 700;
-    }
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-    }
   </style>
 </head>
 <body class="text-slate-800 pb-16">
@@ -40,7 +31,7 @@
         </div>
         <div>
           <h1 class="text-lg font-black text-slate-900 leading-tight">CJ Coins 校園獎勵計劃平台</h1>
-          <div class="flex items-center gap-2 text-xs text-slate-500">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
             <span>才俊學校 2026/27</span>
             <span id="firebase-status-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
               ⏳ 正在連接 Firebase...
@@ -64,16 +55,27 @@
     </div>
   </header>
 
+  <!-- Firebase 連線診斷提示條 (僅在發生連線錯誤時顯示) -->
+  <div id="firebase-error-banner" class="hidden max-w-7xl mx-auto px-4 pt-4">
+    <div class="bg-rose-50 border border-rose-300 text-rose-800 p-4 rounded-2xl text-xs flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-black text-sm">⚠️ Firebase 雲端同步異常診斷</p>
+        <p id="firebase-error-detail" class="mt-1">正在檢查權限設定...</p>
+      </div>
+      <button onclick="retryFirebaseConnection()" class="px-3 py-1.5 bg-rose-600 text-white font-bold rounded-xl hover:bg-rose-700">
+        🔄 重新測試連線
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== 1. 教職員模式 ==================== -->
   <main id="view-teacher" class="max-w-7xl mx-auto px-4 pt-6">
-    <!-- 當前操作老師選擇 -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <span class="text-2xl">👋</span>
         <div>
           <label class="block text-xs font-bold text-slate-500">目前登入教職員身分：</label>
-          <select id="teacher-current-select" class="mt-1 font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none">
-          </select>
+          <select id="teacher-current-select" class="mt-1 font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none"></select>
         </div>
       </div>
       <div class="flex gap-2">
@@ -85,7 +87,6 @@
 
     <!-- 子分頁 A：發放獎勵 -->
     <section id="teacher-panel-reward" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- 左側：選取班別與學生 -->
       <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 class="font-black text-base text-slate-800">步驟 1：選取班別與學生（可複選）</h2>
@@ -97,7 +98,6 @@
         <div id="teacher-student-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[420px] overflow-y-auto p-1"></div>
       </div>
 
-      <!-- 右側：選取原因與金額 -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
         <div>
           <h2 class="font-black text-base text-slate-800 mb-3">步驟 2：選取獎勵原因</h2>
@@ -121,7 +121,7 @@
       </div>
     </section>
 
-    <!-- 子分頁 B：管理 CJ Coins 儲蓄計劃 -->
+    <!-- 子分頁 B：儲蓄計劃 -->
     <section id="teacher-panel-savings" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
@@ -143,12 +143,7 @@
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="bg-slate-100 text-slate-600 border-b">
-              <th class="p-3">學號</th>
-              <th class="p-3">姓名</th>
-              <th class="p-3">班別</th>
-              <th class="p-3">現金戶口</th>
-              <th class="p-3">儲蓄戶口</th>
-              <th class="p-3">預計利息</th>
+              <th class="p-3">學號</th><th class="p-3">姓名</th><th class="p-3">班別</th><th class="p-3">現金戶口</th><th class="p-3">儲蓄戶口</th><th class="p-3">預計利息</th>
             </tr>
           </thead>
           <tbody id="teacher-savings-tbody" class="divide-y"></tbody>
@@ -156,7 +151,7 @@
       </div>
     </section>
 
-    <!-- 子分頁 C：兌換核銷獎賞券 -->
+    <!-- 子分頁 C：核銷獎賞券 -->
     <section id="teacher-panel-voucher" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
       <h2 class="font-black text-lg text-slate-800 mb-4">🎟️ 學生獎賞券核銷中心</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -175,7 +170,6 @@
 
   <!-- ==================== 2. 學生檢視模式 ==================== -->
   <main id="view-student" class="hidden max-w-5xl mx-auto px-4 pt-6">
-    <!-- 學生身分選擇器 -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center gap-4">
       <div class="flex-1 min-w-[140px]">
         <label class="block text-xs font-bold text-slate-500 mb-1">選擇你的班別：</label>
@@ -187,7 +181,6 @@
       </div>
     </div>
 
-    <!-- 雙戶口卡片 -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
       <div class="aurora-card text-white p-6 rounded-3xl shadow-lg">
         <div class="flex justify-between items-start">
@@ -223,14 +216,12 @@
       </div>
     </div>
 
-    <!-- CJ 活力商場 -->
     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
       <h2 class="font-black text-lg text-slate-800 mb-1">🛍️ CJ 活力商場（依現金餘額兌換）</h2>
       <p class="text-xs text-slate-500 mb-4">點擊「立即兌換」將扣除現金戶口餘額，並產生電子獎賞券</p>
       <div id="student-store-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
     </div>
 
-    <!-- 已兌換 & 已使用獎賞券 -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <h3 class="font-black text-base text-blue-700 mb-3">🎟️ 已兌換的獎賞券（待使用）</h3>
@@ -245,7 +236,6 @@
 
   <!-- ==================== 3. 管理員模式 ==================== -->
   <main id="view-admin" class="hidden max-w-7xl mx-auto px-4 pt-6">
-    <!-- 密碼鎖定畫面 -->
     <div id="admin-lock-screen" class="max-w-md mx-auto bg-white p-8 rounded-3xl shadow-md border border-slate-200 text-center my-10">
       <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🔐</div>
       <h2 class="text-xl font-black text-slate-900 mb-2">管理員身分驗證</h2>
@@ -254,9 +244,7 @@
       <button onclick="unlockAdmin()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-black hover:bg-blue-700">解鎖進入後台</button>
     </div>
 
-    <!-- 已解鎖管理員主介面 -->
     <div id="admin-dashboard-content" class="hidden">
-      <!-- 頂部功能按鈕列與雲端同步 -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2">
           <button onclick="switchAdminTab('overview')" id="a-tab-overview" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white">📊 數據總覽</button>
@@ -265,9 +253,9 @@
           <button onclick="switchAdminTab('store')" id="a-tab-store" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">🏪 商場與產品管理</button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button onclick="seedDataToFirebase()" class="px-3 py-2 rounded-xl bg-orange-500 text-white text-xs font-black shadow hover:bg-orange-600">
-            ☁️ 一鍵上傳預設學校名單至 Firebase
+            ☁️ 立即同步/上傳預設名單至 Firebase
           </button>
           <button onclick="lockAdmin()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">🔒 鎖定</button>
         </div>
@@ -294,7 +282,6 @@
           </div>
         </div>
 
-        <!-- 排行榜四宮格 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="font-black text-base text-slate-800 mb-3">🏆 派發最多 Coins 的教職員</h3>
@@ -315,9 +302,8 @@
         </div>
       </section>
 
-      <!-- 管理員分頁 2：名單與組織編輯 (班別、科組、部門、老師、學生 + Excel上傳) -->
+      <!-- 管理員分頁 2：名單與組織編輯 -->
       <section id="admin-panel-roster" class="hidden space-y-6">
-        <!-- Excel 批量匯入區 -->
         <div class="bg-blue-50 border border-blue-200 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="font-black text-blue-900">📂 Excel 批量匯入學生 / 教職員名單</h3>
@@ -332,9 +318,7 @@
           </div>
         </div>
 
-        <!-- 班別、科組、部門三欄管理 -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- 班別 -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <h3 class="font-black text-base mb-3">🏫 班別名單管理</h3>
             <div class="flex gap-2 mb-3">
@@ -344,7 +328,6 @@
             <div id="admin-classes-list" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto"></div>
           </div>
 
-          <!-- 科組 -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <h3 class="font-black text-base mb-3">📚 科組名稱管理</h3>
             <div class="flex gap-2 mb-3">
@@ -354,7 +337,6 @@
             <div id="admin-subjects-list" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto"></div>
           </div>
 
-          <!-- 部門 -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <h3 class="font-black text-base mb-3">🏢 行政部門管理</h3>
             <div class="flex gap-2 mb-3">
@@ -365,9 +347,7 @@
           </div>
         </div>
 
-        <!-- 教職員與學生名單 CRUD -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- 教職員 -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <div class="flex justify-between items-center mb-3">
               <h3 class="font-black text-base">👩‍🏫 教職員名單 (<span id="admin-teacher-count">0</span>)</h3>
@@ -383,7 +363,6 @@
             </div>
           </div>
 
-          <!-- 學生 -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h3 class="font-black text-base">🎒 學生名單 (<span id="admin-student-count">0</span>)</h3>
@@ -462,7 +441,7 @@
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // 1. 你的專屬 Firebase 設定金鑰
+    // Firebase 專案配置（如需更換專案可在此修改）
     const firebaseConfig = {
       apiKey: "AIzaSyCN3twRAov7_ovEEiB6LVdVF3Z0oqBZp68",
       authDomain: "cjcoinsmembership.firebaseapp.com",
@@ -473,18 +452,15 @@
       appId: "1:445556135693:web:7fedbef26d71a216284244"
     };
 
-    // 初始化 Firebase
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const STATE_DOC_REF = doc(db, "cj_coins_platform", "school_2026_2027");
 
-    // 才俊學校 2026/27 預設完整數據
     const DEFAULT_CLASSES = ['P.1A', 'P.1B', 'P.2A', 'P.2B', 'P.3A', 'P.3B', 'P.4', 'P.5', 'P.6', 'S.1A', 'S.1B', 'S.2A', 'S.2B', 'S.3', 'S.4', 'S.5', 'S.6'];
     const DEFAULT_SUBJECTS = ['中文科', '英文科', '數學科', '常識科', '體育科', '視覺藝術科', '音樂科', '資訊科技科'];
     const DEFAULT_DEPARTMENTS = ['訓導組', '輔導組', '資源組', '教務組', '課外活動組', '社工組'];
     const DEFAULT_AUDIT_CATEGORIES = ['班級經營', '科組', '部門'];
-
     const DEFAULT_TEACHER_NAMES = ['梁飛農', '謝穎琦', '侯慧菁', '梁賢', '張思亮', '吳騰暉', '許健濠', '陸雲龍', '江英傑', '周德儀', '郭嘉玲', '江志華', '馮嘉錤', '李念恩', '張曉敏', '林穎汶', '陳均絡', '葉愷瑩', '雷頴詩', '何永健', '張樂雯', '方崇一', '彭詠瑜', '張佩珊', '梁廣英', '羅銘婷', '伍家麗', '梁慧明', '黃鳳微', '張沅雯', '甄美華', '陳家敏', '李麗儀', '陳嘉純', '徐鎮鴻', '蔡家裕', '蘇沛宜', '林曉晴', '李麗珊', '李思朗', '葉昫澄', '李誌妍', '鍾㚸圻', '陳俊中', '郭子涵', '梁培基', '郭軒男', '黃嘉恩', '雷樂兒', 'Jonny Brown', '黃尔曼', '蘇子康', '黃曉晴', '王文超', '李穎瑤', '周珈楠', '張詠瑤', '招綺妮', '陳芳婷', '張國豪', '歐陽嘉嘉', '麥惠兒', '洪鍵聰', '姚博文', '白耀威', '朱愷文', '林俊銘', '鄭嘉熙', '陳安嫻', '林智鵬', '許敬洛', '黃文英', '池詠琳', '韋日輝', '關曉暉', '嚴明德'];
 
     const RAW_STUDENTS_BY_CLASS = {
@@ -525,10 +501,9 @@
       return list;
     }
 
-    // 全域狀態
     window.appState = {
       adminUnlocked: false,
-      adminPassword: 'admin123',
+      adminPassword: 'admin123', // 管理員預設密碼
       selectedStudentIds: new Set(),
       selectedReasonCategory: '行為表現',
       selectedReasonTag: '禮貌待人',
@@ -557,7 +532,20 @@
       auditLogs: []
     };
 
-    // 同步寫入 Firebase Firestore
+    function showConnectionError(title, detail) {
+      const badge = document.getElementById('firebase-status-badge');
+      const banner = document.getElementById('firebase-error-banner');
+      const detailEl = document.getElementById('firebase-error-detail');
+      if (badge) {
+        badge.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold";
+        badge.innerText = `🔴 ${title}`;
+      }
+      if (banner && detailEl) {
+        banner.classList.remove('hidden');
+        detailEl.innerText = detail;
+      }
+    }
+
     async function syncToCloud() {
       try {
         const payload = {
@@ -574,15 +562,21 @@
           updatedAt: new Date().toISOString()
         };
         await setDoc(STATE_DOC_REF, payload, { merge: true });
+        document.getElementById('firebase-error-banner')?.classList.add('hidden');
       } catch (err) {
         console.error("Firebase 寫入失敗:", err);
-        showToast("⚠️ 雲端同步失敗，請檢查 Firebase 規則設定", "error");
+        showConnectionError("寫入失敗", `錯誤代碼：${err.code || err.message}。請確認 Firestore 規則已設為 allow read, write: if true;`);
+        showToast("⚠️ 雲端同步寫入失敗，請檢視上方診斷提示", "error");
       }
     }
 
-    // 初始化 Firebase 連線與即時監聽
+    window.retryFirebaseConnection = () => {
+      initFirebaseSync();
+    };
+
     async function initFirebaseSync() {
       const badge = document.getElementById('firebase-status-badge');
+      const banner = document.getElementById('firebase-error-banner');
       try {
         await signInAnonymously(auth);
         onSnapshot(STATE_DOC_REF, (docSnap) => {
@@ -604,29 +598,26 @@
             badge.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold";
             badge.innerText = "🟢 Firebase 雲端即時同步中";
           }
+          if (banner) banner.classList.add('hidden');
         }, (error) => {
-          console.error("Snapshot 監聽錯誤:", error);
-          if (badge) {
-            badge.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold";
-            badge.innerText = "🔴 雲端權限受限（請開啟測試模式）";
-          }
+          showConnectionError(
+            "Firestore 讀取被拒",
+            `錯誤代碼：${error.code}。請前往 Firebase Console > Firestore Database > 規則，確認已發佈讀取權限。`
+          );
         });
       } catch (e) {
-        console.error("Firebase 驗證錯誤:", e);
-        if (badge) {
-          badge.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold";
-          badge.innerText = "🟡 離線預覽模式";
-        }
+        showConnectionError(
+          "驗證未開啟",
+          `錯誤代碼：${e.code || e.message}。請前往 Firebase Console > Authentication > Sign-in method 開啟「匿名 (Anonymous)」登入。`
+        );
       }
     }
 
-    // 一鍵將預設學校名單上傳至 Firebase
     window.seedDataToFirebase = async () => {
       await syncToCloud();
-      showToast("✅ 已成功將才俊學校 228 位學生、76 位教職員上傳至 Firebase！");
+      showToast("✅ 已觸發雲端上傳！請確認頂部顯示綠燈「Firebase 雲端即時同步中」");
     };
 
-    // Toast 提示訊息
     window.showToast = (msg, type = 'success') => {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -634,10 +625,9 @@
       el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-bold text-white transition transform ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'}`;
       el.innerText = msg;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3500);
     };
 
-    // 角色切換
     window.switchRole = (role) => {
       ['teacher', 'student', 'admin'].forEach(r => {
         const view = document.getElementById(`view-${r}`);
@@ -652,7 +642,7 @@
       refreshAllUI();
     };
 
-    // ================= 教職員模式邏輯 =================
+    // 教職員模式邏輯
     window.switchTeacherTab = (tab) => {
       ['reward', 'savings', 'voucher'].forEach(t => {
         const panel = document.getElementById(`teacher-panel-${t}`);
@@ -690,11 +680,8 @@
     };
 
     window.toggleStudentSelect = (id) => {
-      if (window.appState.selectedStudentIds.has(id)) {
-        window.appState.selectedStudentIds.delete(id);
-      } else {
-        window.appState.selectedStudentIds.add(id);
-      }
+      if (window.appState.selectedStudentIds.has(id)) window.appState.selectedStudentIds.delete(id);
+      else window.appState.selectedStudentIds.add(id);
       renderTeacherStudentList();
     };
 
@@ -745,9 +732,7 @@
     };
 
     window.submitTeacherReward = async () => {
-      if (window.appState.selectedStudentIds.size === 0) {
-        return showToast("請先選取至少一位學生！", "error");
-      }
+      if (window.appState.selectedStudentIds.size === 0) return showToast("請先選取至少一位學生！", "error");
       const amt = parseInt(document.getElementById('teacher-reward-amount')?.value || '0', 10);
       if (amt <= 0) return showToast("請輸入有效金額！", "error");
 
@@ -861,7 +846,7 @@
       }
     };
 
-    // ================= 學生檢視模式邏輯 =================
+    // 學生檢視模式邏輯
     window.populateStudentViewNames = () => {
       const cls = document.getElementById('student-view-class')?.value || window.appState.classes[0];
       const nameSel = document.getElementById('student-view-name');
@@ -881,7 +866,6 @@
       document.getElementById('stu-card-fullname').innerText = `${stu.name} (${stu.studentNum})`;
       document.getElementById('stu-savings-balance').innerText = stu.savings || 0;
 
-      // 商場商品
       const storeGrid = document.getElementById('student-store-grid');
       if (storeGrid) {
         storeGrid.innerHTML = window.appState.storeItems.map(item => {
@@ -907,7 +891,6 @@
         }).join('');
       }
 
-      // 獎賞券清單
       const savedBox = document.getElementById('student-vouchers-saved');
       const usedBox = document.getElementById('student-vouchers-used');
       const myVouchers = window.appState.vouchers.filter(v => v.studentId === stu.id);
@@ -992,7 +975,7 @@
       showToast(`🎁 兌換成功！「${item.name}」已加入你的獎賞券庫！`);
     };
 
-    // ================= 管理員模式邏輯 =================
+    // 管理員模式邏輯
     window.unlockAdmin = () => {
       const pwd = document.getElementById('admin-password-input')?.value;
       if (pwd === window.appState.adminPassword) {
@@ -1097,7 +1080,6 @@
       await syncToCloud();
     };
 
-    // 入帳登記邏輯
     window.promptAddAuditCategory = async () => {
       const cat = prompt("請輸入新的入帳部門類別名稱：");
       if (cat && cat.trim()) {
@@ -1155,7 +1137,6 @@
       showToast(`🎁 已上架新禮品：${name}`);
     };
 
-    // Excel 上傳解析
     window.handleExcelUpload = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1206,9 +1187,7 @@
       XLSX.writeFile(wb, "CJ_Coins_學生名單匯入範本.xlsx");
     };
 
-    // 全域畫面刷新函數
     window.refreshAllUI = () => {
-      // 填充所有班別下拉選單
       const classSelectIds = ['teacher-class-filter', 'savings-class-filter', 'voucher-class-select', 'student-view-class', 'admin-student-class-filter'];
       classSelectIds.forEach(id => {
         const el = document.getElementById(id);
@@ -1219,7 +1198,6 @@
         if (currentVal) el.value = currentVal;
       });
 
-      // 填充教職員下拉選單
       const tSel = document.getElementById('teacher-current-select');
       if (tSel) {
         const curT = tSel.value;
@@ -1234,7 +1212,6 @@
         else renderStudentView();
       }
 
-      // 管理員數據渲染
       const totalCash = window.appState.students.reduce((sum, s) => sum + (s.coins || 0), 0);
       const totalSavings = window.appState.students.reduce((sum, s) => sum + (s.savings || 0), 0);
       if (document.getElementById('stat-total-students')) document.getElementById('stat-total-students').innerText = window.appState.students.length;
@@ -1242,7 +1219,6 @@
       if (document.getElementById('stat-total-cash')) document.getElementById('stat-total-cash').innerText = totalCash;
       if (document.getElementById('stat-total-savings')) document.getElementById('stat-total-savings').innerText = totalSavings;
 
-      // 渲染組織標籤
       const renderChips = (elId, key) => {
         const box = document.getElementById(elId);
         if (!box) return;
@@ -1257,7 +1233,6 @@
       renderChips('admin-subjects-list', 'subjects');
       renderChips('admin-departments-list', 'departments');
 
-      // 管理員老師表
       const tBody = document.getElementById('admin-teachers-tbody');
       if (tBody) {
         document.getElementById('admin-teacher-count').innerText = window.appState.teachers.length;
@@ -1270,7 +1245,6 @@
         `).join('');
       }
 
-      // 管理員學生表
       window.renderAdminStudentsTable = () => {
         const sBody = document.getElementById('admin-students-tbody');
         if (!sBody) return;
@@ -1291,7 +1265,6 @@
       };
       renderAdminStudentsTable();
 
-      // 入帳類別與紀錄
       const audCatSel = document.getElementById('audit-category-select');
       if (audCatSel) {
         const prev = audCatSel.value;
@@ -1312,7 +1285,6 @@
         `).join('');
       }
 
-      // 商場管理
       const adminStoreGrid = document.getElementById('admin-store-items-grid');
       if (adminStoreGrid) {
         adminStoreGrid.innerHTML = window.appState.storeItems.map(item => `
@@ -1325,7 +1297,6 @@
         `).join('');
       }
 
-      // 排行榜計算
       const topEarners = [...window.appState.students].sort((a, b) => b.coins - a.coins).slice(0, 5);
       const earnBox = document.getElementById('rank-top-earners');
       if (earnBox) {
@@ -1338,7 +1309,6 @@
       }
     };
 
-    // 啟動初始化
     refreshAllUI();
     initFirebaseSync();
   </script>
