@@ -4,27 +4,138 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CJ Coins 校園獎勵計劃平台 | 才俊學校 2026/27</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 生產環境靜態 CSS 基礎架構 (無 Play CDN 警告) -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
   <!-- SheetJS for Excel Import/Export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Noto Sans TC', sans-serif; background-color: #f4f7fb; }
+    body { font-family: 'Noto Sans TC', sans-serif; background-color: #f4f7fb; color: #1e293b; }
     .aurora-card {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #f97316 100%);
+    }
+    .store-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #10b981 100%);
+    }
+    /* 專屬內建數字密碼鍵盤樣式 */
+    .keypad-display {
+      background-color: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 1rem;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 3.4rem;
+      flex-wrap: wrap;
+    }
+    .keypad-dot {
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 9999px;
+      background-color: #2563eb;
+      display: inline-block;
+      animation: popIn 0.12s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0.5; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
     }
     .keypad-btn {
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      padding: 0.85rem 0;
+      border-radius: 0.95rem;
+      font-weight: 900;
+      font-size: 1.2rem;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: all 0.1s ease;
     }
-    .keypad-btn:active {
-      transform: scale(0.94);
+    .keypad-btn:hover { background-color: #eff6ff; border-color: #93c5fd; }
+    .keypad-btn:active { transform: scale(0.95); background-color: #dbeafe; }
+    .keypad-btn.action-btn { background-color: #f1f5f9; color: #475569; font-size: 0.95rem; }
+    .keypad-btn.action-btn:hover { background-color: #e2e8f0; }
+    .keypad-confirm-btn {
+      width: 100%;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      border-radius: 1rem;
+      font-weight: 900;
+      font-size: 1.05rem;
+      background-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .keypad-confirm-btn:hover { background-color: #047857; }
+    .keypad-confirm-btn:active { transform: scale(0.98); }
+
+    /* 現代色票與圓角相容層 */
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-200 { background-color: #e2e8f0; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+    .hover\:bg-slate-300:hover { background-color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-600 { background-color: #059669; }
+    .hover\:bg-emerald-700:hover { background-color: #047857; }
+    .border-emerald-200 { border-color: #a7f3d0; }
+    .text-emerald-600 { color: #059669; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065f46; }
+    .bg-teal-600 { background-color: #0d9488; }
+    .text-teal-700 { color: #0f766e; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-100 { background-color: #ffe4e6; }
+    .bg-rose-600 { background-color: #e11d48; }
+    .border-rose-300 { border-color: #fda4af; }
+    .text-rose-500 { color: #f43f5e; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-800 { color: #9f1239; }
+    .bg-orange-50 { background-color: #fff7ed; }
+    .bg-orange-100 { background-color: #ffedd5; }
+    .bg-orange-500 { background-color: #f97316; }
+    .hover\:bg-orange-100:hover { background-color: #ffedd5; }
+    .hover\:bg-orange-600:hover { background-color: #ea580c; }
+    .border-orange-200 { border-color: #fed7aa; }
+    .border-orange-300 { border-color: #fdba74; }
+    .border-orange-500 { border-color: #f97316; }
+    .text-orange-500 { color: #f97316; }
+    .text-orange-600 { color: #ea580c; }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .text-amber-800 { color: #92400e; }
+    .from-blue-600 { --tw-gradient-from: #2563eb; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(37, 99, 235, 0)); }
+    .to-orange-500 { --tw-gradient-to: #f97316; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2\.5 { gap: 0.625rem; }
   </style>
 </head>
-<body class="text-slate-800 pb-16">
+<body class="pb-16">
 
   <!-- Toast 通知容器 -->
   <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
@@ -47,15 +158,18 @@
         </div>
       </div>
 
-      <!-- 角色切換按鈕 -->
-      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-        <button id="role-btn-teacher" onclick="switchRole('teacher')" class="px-3 py-1.5 rounded-lg text-sm font-bold transition bg-blue-600 text-white shadow-sm">
+      <!-- 四大角色切換按鈕 -->
+      <div class="flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+        <button id="role-btn-teacher" onclick="switchRole('teacher')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm">
           👩‍🏫 教職員模式
         </button>
-        <button id="role-btn-student" onclick="switchRole('student')" class="px-3 py-1.5 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
+        <button id="role-btn-student" onclick="switchRole('student')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
           🎒 學生檢視模式
         </button>
-        <button id="role-btn-admin" onclick="switchRole('admin')" class="px-3 py-1.5 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
+        <button id="role-btn-store" onclick="switchRole('store')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+          🏪 店長模式
+        </button>
+        <button id="role-btn-admin" onclick="switchRole('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
           ⚙️ 管理員模式
         </button>
       </div>
@@ -75,14 +189,13 @@
     </div>
   </div>
 
-  <!-- ==================== 1. 教職員模式 ==================== -->
+  <!-- ==================== 1. 教職員模式（支援多名教職員同步發放獎勵） ==================== -->
   <main id="view-teacher" class="max-w-7xl mx-auto px-4 pt-6">
     <!-- 教職員數字密碼鎖定畫面 -->
     <div id="teacher-lock-screen" class="max-w-sm mx-auto bg-white p-7 rounded-3xl shadow-md border border-slate-200 text-center my-6">
       <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">👩‍🏫</div>
       <h2 class="text-xl font-black text-slate-900">教職員身分驗證</h2>
-      <p class="text-xs text-slate-500 mt-1 mb-4">請使用下方數字鍵盤輸入 6 位數教職員密碼</p>
-      <!-- 動態數字鍵盤掛載點 -->
+      <p class="text-xs text-slate-500 mt-1 mb-4">請輸入教職員密碼並按「確定」解鎖</p>
       <div id="teacher-keypad-container"></div>
     </div>
 
@@ -92,20 +205,20 @@
         <div class="flex items-center gap-3">
           <span class="text-2xl">👋</span>
           <div>
-            <label class="block text-xs font-bold text-slate-500">目前登入教職員身分：</label>
+            <label class="block text-xs font-bold text-slate-500">目前操作教職員（多人可同時於各自裝置發幣）：</label>
             <select id="teacher-current-select" class="mt-1 font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none"></select>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="switchTeacherTab('reward')" id="t-tab-reward" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white">1. 發放獎勵</button>
-          <button onclick="switchTeacherTab('savings')" id="t-tab-savings" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">2. 儲蓄計劃管理</button>
-          <button onclick="switchTeacherTab('voucher')" id="t-tab-voucher" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">3. 核銷獎賞券</button>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ⚡ 多人並發交易保護已啟用
+          </span>
           <button onclick="lockRole('teacher')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">🔒 鎖定</button>
         </div>
       </div>
 
-      <!-- 子分頁 A：發放獎勵 -->
-      <section id="teacher-panel-reward" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- 教職員發放獎勵主區 -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 class="font-black text-base text-slate-800">步驟 1：選取班別與學生（可複選）</h2>
@@ -114,14 +227,14 @@
               <button onclick="toggleSelectAllStudents()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100">全選/取消</button>
             </div>
           </div>
-          <div id="teacher-student-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[420px] overflow-y-auto p-1"></div>
+          <div id="teacher-student-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-96 overflow-y-auto p-1"></div>
         </div>
 
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
           <div>
             <h2 class="font-black text-base text-slate-800 mb-3">步驟 2：選取獎勵原因</h2>
             <div id="teacher-reason-categories" class="flex flex-wrap gap-1.5 mb-3"></div>
-            <div id="teacher-reason-tags" class="flex flex-wrap gap-2 mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 min-h-[80px]"></div>
+            <div id="teacher-reason-tags" class="flex flex-wrap gap-2 mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 min-h-20"></div>
             <input type="text" id="teacher-custom-reason" placeholder="或輸入自訂獎勵備註..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mb-5" />
 
             <h2 class="font-black text-base text-slate-800 mb-3">步驟 3：獎賞 Coins 金額</h2>
@@ -140,50 +253,10 @@
         </div>
       </section>
 
-      <!-- 子分頁 B：儲蓄計劃 -->
-      <section id="teacher-panel-savings" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-          <div>
-            <h2 class="font-black text-lg text-slate-800">🏦 CJ Coins 儲蓄計劃與利息發放</h2>
-            <p class="text-xs text-slate-500">檢視班級學生儲蓄餘額，一鍵派發周期利息獎勵</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <select id="savings-class-filter" onchange="renderTeacherSavingsList()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
-            <div class="flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-xl">
-              <span class="text-xs font-bold">利率 (%)：</span>
-              <input type="number" id="savings-interest-rate" value="5" min="1" max="50" class="w-14 text-center font-bold bg-white border border-slate-300 rounded px-1 py-0.5 text-sm" />
-            </div>
-            <button onclick="distributeClassInterest()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow hover:bg-emerald-700">
-              💰 一鍵派發全班儲蓄利息
-            </button>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600 border-b">
-                <th class="p-3">學號</th><th class="p-3">姓名</th><th class="p-3">班別</th><th class="p-3">現金戶口</th><th class="p-3">儲蓄戶口</th><th class="p-3">預計利息</th>
-              </tr>
-            </thead>
-            <tbody id="teacher-savings-tbody" class="divide-y"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 子分頁 C：核銷獎賞券 -->
-      <section id="teacher-panel-voucher" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-        <h2 class="font-black text-lg text-slate-800 mb-4">🎟️ 學生獎賞券核銷中心</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">1. 選擇班別</label>
-            <select id="voucher-class-select" onchange="populateVoucherStudents()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">2. 選擇學生</label>
-            <select id="voucher-student-select" onchange="renderTeacherStudentVouchers()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
-          </div>
-        </div>
-        <div id="teacher-voucher-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+      <!-- 教職員即時協作發放動態牆 -->
+      <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="font-black text-base text-slate-800 mb-3">📡 全校教職員最新即時發放紀錄（多人同步）</h3>
+        <div id="teacher-live-feed" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
       </section>
     </div>
   </main>
@@ -191,11 +264,11 @@
   <!-- ==================== 2. 學生檢視模式 ==================== -->
   <main id="view-student" class="hidden max-w-5xl mx-auto px-4 pt-6">
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center gap-4">
-      <div class="flex-1 min-w-[140px]">
+      <div class="flex-1 min-w-0">
         <label class="block text-xs font-bold text-slate-500 mb-1">選擇你的班別：</label>
         <select id="student-view-class" onchange="populateStudentViewNames()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm"></select>
       </div>
-      <div class="flex-1 min-w-[180px]">
+      <div class="flex-1 min-w-0">
         <label class="block text-xs font-bold text-slate-500 mb-1">選擇你的姓名：</label>
         <select id="student-view-name" onchange="renderStudentView()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm"></select>
       </div>
@@ -208,7 +281,7 @@
             <p class="text-xs uppercase tracking-wider opacity-80">CJ Cash Account</p>
             <h3 class="text-lg font-bold mt-0.5">💵 現金戶口（可用於商場兌換）</h3>
           </div>
-          <span id="stu-card-class" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">P.1A</span>
+          <span id="stu-card-class" class="px-3 py-1 rounded-full bg-white bg-opacity-20 text-xs font-bold">P.1A</span>
         </div>
         <div class="mt-6 flex items-baseline gap-2">
           <span id="stu-cash-balance" class="text-4xl font-black">50</span>
@@ -220,8 +293,10 @@
       <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col justify-between">
         <div>
           <div class="flex justify-between items-center">
-            <h3 class="text-lg font-black text-slate-800">🏦 儲蓄戶口（享 5% 利息）</h3>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">年息 5%</span>
+            <h3 class="text-lg font-black text-slate-800">🏦 儲蓄戶口</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
+              目前利率 <span id="stu-display-rate">5</span>%
+            </span>
           </div>
           <div class="mt-4 flex items-baseline gap-2">
             <span id="stu-savings-balance" class="text-4xl font-black text-emerald-600">0</span>
@@ -237,14 +312,19 @@
     </div>
 
     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
-      <h2 class="font-black text-lg text-slate-800 mb-1">🛍️ CJ 活力商場（依現金餘額兌換）</h2>
-      <p class="text-xs text-slate-500 mb-4">點擊「立即兌換」將扣除現金戶口餘額，並產生電子獎賞券</p>
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+        <div>
+          <h2 class="font-black text-lg text-slate-800">🛍️ CJ 活力商場（依現金餘額兌換）</h2>
+          <p class="text-xs text-slate-500">兌換後請前往對應店舖向「店長」出示電子獎賞券核銷</p>
+        </div>
+        <select id="student-store-filter" onchange="renderStudentView()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-50"></select>
+      </div>
       <div id="student-store-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <h3 class="font-black text-base text-blue-700 mb-3">🎟️ 已兌換的獎賞券（待使用）</h3>
+        <h3 class="font-black text-base text-blue-700 mb-3">🎟️ 已兌換的獎賞券（待向店長核銷）</h3>
         <div id="student-vouchers-saved" class="space-y-3"></div>
       </div>
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
@@ -254,30 +334,112 @@
     </div>
   </main>
 
-  <!-- ==================== 3. 管理員模式 ==================== -->
+  <!-- ==================== 3. 店長模式 (新增角色：管理店舖產品、核銷獎賞券、學生消費、店舖結餘) ==================== -->
+  <main id="view-store" class="hidden max-w-7xl mx-auto px-4 pt-6">
+    <!-- 頂部店舖選擇與營收結餘看板 -->
+    <div class="store-banner text-white p-6 rounded-3xl shadow-md mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider opacity-80">CJ Mall Store Manager</span>
+        <div class="flex flex-wrap items-center gap-3 mt-1">
+          <h2 class="text-2xl font-black">🏪 目前管理店舖：</h2>
+          <select id="store-manager-select" onchange="renderStoreManagerView()" class="text-slate-900 font-black text-base rounded-xl px-4 py-2 bg-white shadow focus:outline-none"></select>
+        </div>
+      </div>
+      <div class="bg-white bg-opacity-20 px-6 py-4 rounded-2xl text-right">
+        <p class="text-xs font-bold opacity-90">💰 本店舖累積營收結餘</p>
+        <p class="text-3xl font-black mt-0.5"><span id="store-revenue-balance">0</span> <span class="text-sm font-bold">CJ Coins</span></p>
+      </div>
+    </div>
+
+    <!-- 店長功能分頁 -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap gap-2">
+      <button onclick="switchStoreTab('vouchers')" id="s-tab-vouchers" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white">🎟️ 1. 核銷獎賞券</button>
+      <button onclick="switchStoreTab('products')" id="s-tab-products" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">📦 2. 本店獎賞產品管理</button>
+      <button onclick="switchStoreTab('sales')" id="s-tab-sales" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">🧾 3. 學生消費與營業紀錄</button>
+    </div>
+
+    <!-- 店長分頁 1：核銷獎賞券 (從教職員模式轉移至此) -->
+    <section id="store-panel-vouchers" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h3 class="font-black text-lg text-slate-800">🎟️ 店舖獎賞券核銷中心</h3>
+          <p class="text-xs text-slate-500">可依班別篩選學生，或直接檢視本店所有待核銷兌換券</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="store-voucher-class-filter" onchange="renderStoreVouchers()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
+          <select id="store-voucher-status-filter" onchange="renderStoreVouchers()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
+            <option value="PENDING">僅顯示待核銷</option>
+            <option value="ALL">顯示全部獎賞券</option>
+            <option value="USED">僅顯示已核銷</option>
+          </select>
+        </div>
+      </div>
+      <div id="store-vouchers-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 店長分頁 2：本店獎賞產品管理 -->
+    <section id="store-panel-products" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+        <div>
+          <h3 class="font-black text-lg text-slate-800">📦 本店上架獎賞產品</h3>
+          <p class="text-xs text-slate-500">店長可為目前所屬店舖新增專屬獎賞禮品、調整價格與補貨庫存</p>
+        </div>
+        <button onclick="promptStoreAddProduct()" class="px-4 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-black shadow hover:bg-orange-600">
+          + 新增本店獎賞產品
+        </button>
+      </div>
+      <div id="store-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 店長分頁 3：學生消費與營業紀錄 -->
+    <section id="store-panel-sales" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-black text-lg text-slate-800">🧾 本店學生消費明細與結餘對帳表</h3>
+        <span class="text-xs font-bold text-teal-700 bg-emerald-50 px-3 py-1 rounded-full">交易筆數：<span id="store-sales-count">0</span> 筆</span>
+      </div>
+      <div class="overflow-x-auto max-h-96">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 sticky top-0">
+            <tr>
+              <th class="p-3">兌換時間</th>
+              <th class="p-3">班別</th>
+              <th class="p-3">學生姓名</th>
+              <th class="p-3">兌換產品</th>
+              <th class="p-3">狀態</th>
+              <th class="p-3 text-right">店舖進帳 (Coins)</th>
+            </tr>
+          </thead>
+          <tbody id="store-sales-tbody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 4. 管理員模式（商場管理、編輯名單、儲蓄利率、財政、密碼設定） ==================== -->
   <main id="view-admin" class="hidden max-w-7xl mx-auto px-4 pt-6">
     <!-- 管理員數字密碼鎖定畫面 -->
     <div id="admin-lock-screen" class="max-w-sm mx-auto bg-white p-7 rounded-3xl shadow-md border border-slate-200 text-center my-6">
       <div class="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">🔐</div>
       <h2 class="text-xl font-black text-slate-900">管理員身分驗證</h2>
-      <p class="text-xs text-slate-500 mt-1 mb-4">請使用下方數字鍵盤輸入 8 位數管理員密碼</p>
-      <!-- 動態數字鍵盤掛載點 -->
+      <p class="text-xs text-slate-500 mt-1 mb-4">請輸入管理員密碼並按「確定」解鎖</p>
       <div id="admin-keypad-container"></div>
     </div>
 
     <!-- 已解鎖管理員主介面 -->
     <div id="admin-dashboard-content" class="hidden">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap gap-2">
-          <button onclick="switchAdminTab('overview')" id="a-tab-overview" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white">📊 數據總覽</button>
-          <button onclick="switchAdminTab('roster')" id="a-tab-roster" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">👥 名單與組織編輯</button>
-          <button onclick="switchAdminTab('audit')" id="a-tab-audit" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">📝 登記入帳紀錄</button>
-          <button onclick="switchAdminTab('store')" id="a-tab-store" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">🏪 商場與產品管理</button>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="switchAdminTab('overview')" id="a-tab-overview" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white">📊 數據總覽</button>
+          <button onclick="switchAdminTab('roster')" id="a-tab-roster" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">👥 編輯名單</button>
+          <button onclick="switchAdminTab('mall')" id="a-tab-mall" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">🏪 商場管理</button>
+          <button onclick="switchAdminTab('savings')" id="a-tab-savings" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">🏦 儲蓄與利率</button>
+          <button onclick="switchAdminTab('finance')" id="a-tab-finance" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">💰 財政紀錄</button>
+          <button onclick="switchAdminTab('security')" id="a-tab-security" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">🔑 密碼設定</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="seedDataToFirebase()" class="px-3 py-2 rounded-xl bg-orange-500 text-white text-xs font-black shadow hover:bg-orange-600">
-            ☁️ 立即同步/上傳預設名單至 Firebase
+            ☁️ 同步預設資料至雲端
           </button>
           <button onclick="lockRole('admin')" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-300">🔒 鎖定</button>
         </div>
@@ -306,29 +468,21 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="font-black text-base text-slate-800 mb-3">🏆 派發最多 Coins 的教職員</h3>
-            <div id="rank-top-teachers" class="space-y-2 text-sm"></div>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="font-black text-base text-slate-800 mb-3">🌟 賺幣最多的學生</h3>
             <div id="rank-top-earners" class="space-y-2 text-sm"></div>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="font-black text-base text-slate-800 mb-3">🛍️ 消費最多的學生</h3>
-            <div id="rank-top-spenders" class="space-y-2 text-sm"></div>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="font-black text-base text-slate-800 mb-3">🔥 最受歡迎獎賞禮品</h3>
-            <div id="rank-top-items" class="space-y-2 text-sm"></div>
+            <h3 class="font-black text-base text-slate-800 mb-3">🏪 各店舖營業結餘總覽</h3>
+            <div id="rank-store-revenues" class="space-y-2 text-sm"></div>
           </div>
         </div>
       </section>
 
-      <!-- 管理員分頁 2：名單與組織編輯 -->
+      <!-- 管理員分頁 2：編輯名單 -->
       <section id="admin-panel-roster" class="hidden space-y-6">
         <div class="bg-blue-50 border border-blue-200 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 class="font-black text-blue-900">📂 Excel 批量匯入學生 / 教職員名單</h3>
+            <h3 class="font-black text-blue-900">📂 Excel 批量匯入學生名單</h3>
             <p class="text-xs text-blue-700 mt-0.5">自動辨識「班別」、「學號」、「姓名」、「Coins」欄位並同步至 Firebase</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -405,11 +559,63 @@
         </div>
       </section>
 
-      <!-- 管理員分頁 3：登記入帳紀錄 -->
-      <section id="admin-panel-audit" class="hidden space-y-6">
+      <!-- 管理員分頁 3：商場管理（可編輯店舖名稱與全校獎賞品） -->
+      <section id="admin-panel-mall" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200">
+          <h3 class="font-black text-lg text-slate-800 mb-1">🏪 商場店舖名單管理（同步至店長模式）</h3>
+          <p class="text-xs text-slate-500 mb-4">在此新增、修改或刪除店舖名稱，店長模式與學生商場會即時更新</p>
+          <div class="flex flex-wrap gap-2 mb-4 max-w-lg">
+            <input type="text" id="new-store-name-input" placeholder="輸入新店舖名稱（如：視藝精品店）" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="addNewStoreName()" class="px-4 py-2 bg-teal-600 text-white rounded-xl text-xs font-black hover:opacity-95">+ 新增店舖</button>
+          </div>
+          <div id="admin-stores-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-black text-lg text-slate-800">🎁 全校獎賞禮品總覽</h3>
+            <button onclick="promptAdminAddStoreItem()" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-black">+ 新增獎賞禮品</button>
+          </div>
+          <div id="admin-store-items-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- 管理員分頁 4：儲蓄計劃管理與利率編輯 (從教職員模式轉移至此) -->
+      <section id="admin-panel-savings" class="hidden bg-white p-6 rounded-2xl border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="font-black text-lg text-slate-800">🏦 全校儲蓄計劃與利率設定</h3>
+            <p class="text-xs text-slate-500">管理員專屬權限：調整全校儲蓄利率並為各班派發利息</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+              <span class="text-xs font-bold text-emerald-800">全校儲蓄利率 (%)：</span>
+              <input type="number" id="admin-savings-rate-input" value="5" min="0" max="100" class="w-16 text-center font-black bg-white border border-emerald-300 rounded px-1 py-0.5 text-sm text-emerald-700" />
+              <button onclick="saveGlobalSavingsRate()" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold">儲存利率</button>
+            </div>
+            <select id="admin-savings-class-filter" onchange="renderAdminSavingsList()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
+            <button onclick="adminDistributeClassInterest()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm shadow hover:bg-blue-700">
+              💰 派發本班儲蓄利息
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-96">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b">
+                <th class="p-3">學號</th><th class="p-3">姓名</th><th class="p-3">班別</th><th class="p-3">現金戶口</th><th class="p-3">儲蓄戶口</th><th class="p-3">預計利息</th>
+              </tr>
+            </thead>
+            <tbody id="admin-savings-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 管理員分頁 5：財政（CJ Coins 存取記錄） -->
+      <section id="admin-panel-finance" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-            <h3 class="font-black text-lg">📝 登記 Coins 部門/科組入帳紀錄</h3>
+            <h3 class="font-black text-lg">💰 財政管理：登記部門/科組入帳紀錄</h3>
             <button onclick="promptAddAuditCategory()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">+ 自訂入帳部門類別</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
@@ -432,11 +638,11 @@
         </div>
 
         <div class="bg-white p-6 rounded-2xl border border-slate-200">
-          <h3 class="font-black text-base mb-3">📋 歷史入帳與發放流水帳</h3>
+          <h3 class="font-black text-base mb-3">📋 部門入帳與全校 CJ Coins 存取總流水帳</h3>
           <div class="overflow-x-auto max-h-96">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-100 sticky top-0">
-                <tr><th class="p-3">時間</th><th class="p-3">類別</th><th class="p-3">對象/部門</th><th class="p-3">事由</th><th class="p-3">金額</th></tr>
+                <tr><th class="p-3">時間</th><th class="p-3">類別 / 經手人</th><th class="p-3">對象/部門</th><th class="p-3">存取事由</th><th class="p-3 text-right">金額</th></tr>
               </thead>
               <tbody id="admin-audit-tbody" class="divide-y"></tbody>
             </table>
@@ -444,14 +650,27 @@
         </div>
       </section>
 
-      <!-- 管理員分頁 4：商場與產品管理 -->
-      <section id="admin-panel-store" class="hidden space-y-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-black text-lg">🏪 獎賞產品與庫存管理</h3>
-            <button onclick="promptAddStoreItem()" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-black">+ 新增獎賞禮品</button>
+      <!-- 管理員分頁 6：系統密碼設定（可編輯管理員與教職員密碼） -->
+      <section id="admin-panel-security" class="hidden max-w-xl mx-auto">
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <h3 class="font-black text-lg text-slate-900">🔑 系統數字密碼設定</h3>
+            <p class="text-xs text-slate-500 mt-1">修改後的密碼將即時儲存至 Firebase 雲端，所有裝置同步生效（僅限純數字）。</p>
           </div>
-          <div id="admin-store-items-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">👩‍🏫 教職員模式密碼（純數字）：</label>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="setting-teacher-pwd" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 font-black text-lg tracking-widest text-blue-700" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">⚙️ 管理員模式密碼（純數字）：</label>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="setting-admin-pwd" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 font-black text-lg tracking-widest text-orange-600" />
+          </div>
+
+          <button onclick="saveRolePasswords()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-black text-sm shadow hover:bg-blue-700">
+            💾 儲存並雲端同步新密碼
+          </button>
         </div>
       </section>
     </div>
@@ -461,36 +680,157 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // 1. Firebase 專案配置（可依實際專案調整）
-    const firebaseConfig = {
-      apiKey: "AIzaSyCN3twRAov7_ovEEiB6LVdVF3Z0oqBZp68",
-      authDomain: "cjcoinsmembership.firebaseapp.com",
-      databaseURL: "https://cjcoinsmembership-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "cjcoinsmembership",
-      storageBucket: "cjcoinsmembership.firebasestorage.app",
-      messagingSenderId: "445556135693",
-      appId: "1:445556135693:web:7fedbef26d71a216284244"
+    // ================= 1. 系統核心狀態與預設值 =================
+    window.appState = {
+      activeRole: 'teacher',
+      teacherUnlocked: false,
+      adminUnlocked: false,
+      pinBuffer: { teacher: '', admin: '' },
+      passwords: {
+        teacher: '123456',    // 預設教職員密碼（可於管理員後台修改）
+        admin: '26082677'     // 預設管理員密碼（可於管理員後台修改）
+      },
+      savingsRate: 5,         // 預設全校儲蓄利率 %（可於管理員後台修改）
+      selectedStudentIds: new Set(),
+      selectedReasonCategory: '行為表現',
+      selectedReasonTag: '禮貌待人',
+      reasonCategories: {
+        '行為表現': ['禮貌待人', '樂於助人', '守時守規', '愛護公物'],
+        '課堂表現': ['積極舉手', '專心聽講', '準時交齊功課', '小組合作優良'],
+        '特別職務': ['班長盡責', '科長服務', '風紀執勤', '校園大使'],
+        '比賽獎勵': ['校內比賽獲獎', '校外代表出賽', '進步獎'],
+        '價值觀教育': ['關愛同學', '誠實守信', '堅毅不屈', '勤勞服務']
+      },
+      classes: ['P.1A', 'P.1B', 'P.2A', 'P.2B', 'P.3A', 'P.3B', 'P.4', 'P.5', 'P.6', 'S.1A', 'S.1B', 'S.2A', 'S.2B', 'S.3', 'S.4', 'S.5', 'S.6'],
+      subjects: ['中文科', '英文科', '數學科', '常識科', '體育科', '視覺藝術科', '音樂科', '資訊科技科'],
+      departments: ['訓導組', '輔導組', '資源組', '教務組', '課外活動組', '社工組'],
+      auditCategories: ['班級經營', '科組', '部門'],
+      stores: ['小食部合作社', '學校圖書館', '訓導及教務處', '體育組'],
+      teachers: [],
+      students: [],
+      storeItems: [
+        { id: 'ITM-1', name: '精緻卡通文具套裝', store: '小食部合作社', price: 30, stock: 50, icon: '✏️' },
+        { id: 'ITM-2', name: '健康小食兌換券', store: '小食部合作社', price: 20, stock: 80, icon: '🍪' },
+        { id: 'ITM-3', name: '圖書館優先借書證', store: '學校圖書館', price: 40, stock: 30, icon: '📚' },
+        { id: 'ITM-4', name: '免做功課一次券', store: '訓導及教務處', price: 100, stock: 15, icon: '🎫' },
+        { id: 'ITM-5', name: '午息體育室借用券', store: '體育組', price: 25, stock: 40, icon: '🏀' }
+      ],
+      vouchers: [],
+      transactions: [],
+      auditLogs: []
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const STATE_DOC_REF = doc(db, "cj_coins_platform", "school_2026_2027");
+    // ================= 2. 內建數字密碼鍵盤（含「確定」鍵） =================
+    window.renderKeypad = (role) => {
+      const container = document.getElementById(`${role}-keypad-container`);
+      if (!container) return;
+      const currentPin = window.appState.pinBuffer[role] || '';
 
-    // 2. 密碼設定變數（可依需求自訂修改）
-    const ROLE_PASSWORDS = {
-      teacher: '123456',    // 教職員模式密碼
-      admin: '26082677'     // 管理員模式密碼
+      let dotsHtml = '';
+      if (currentPin.length === 0) {
+        dotsHtml = `<span class="text-xs text-slate-400 font-bold">請輸入數字密碼</span>`;
+      } else {
+        for (let i = 0; i < currentPin.length; i++) {
+          dotsHtml += `<span class="keypad-dot"></span>`;
+        }
+      }
+
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
+      const buttonsHtml = keys.map(k => {
+        const isAction = k === 'C' || k === '⌫';
+        return `
+          <button type="button" onclick="handleKeypadPress('${role}', '${k}')"
+            class="keypad-btn ${isAction ? 'action-btn' : ''}">
+            ${k}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="keypad-display">${dotsHtml}</div>
+        <div class="keypad-grid">${buttonsHtml}</div>
+        <button type="button" onclick="confirmKeypadPin('${role}')" class="keypad-confirm-btn">
+          ✅ 確定
+        </button>
+      `;
     };
 
-    const DEFAULT_CLASSES = ['P.1A', 'P.1B', 'P.2A', 'P.2B', 'P.3A', 'P.3B', 'P.4', 'P.5', 'P.6', 'S.1A', 'S.1B', 'S.2A', 'S.2B', 'S.3', 'S.4', 'S.5', 'S.6'];
-    const DEFAULT_SUBJECTS = ['中文科', '英文科', '數學科', '常識科', '體育科', '視覺藝術科', '音樂科', '資訊科技科'];
-    const DEFAULT_DEPARTMENTS = ['訓導組', '輔導組', '資源組', '教務組', '課外活動組', '社工組'];
-    const DEFAULT_AUDIT_CATEGORIES = ['班級經營', '科組', '部門'];
+    window.handleKeypadPress = (role, key) => {
+      let buf = window.appState.pinBuffer[role] || '';
+      if (key === 'C') {
+        buf = '';
+      } else if (key === '⌫') {
+        buf = buf.slice(0, -1);
+      } else {
+        if (buf.length < 16) buf += key;
+      }
+      window.appState.pinBuffer[role] = buf;
+      renderKeypad(role);
+    };
+
+    window.confirmKeypadPin = (role) => {
+      const buf = window.appState.pinBuffer[role] || '';
+      const targetPwd = window.appState.passwords[role];
+      if (!buf) {
+        showToast("⚠️ 請先輸入密碼再按確定", "error");
+        return;
+      }
+      if (buf === targetPwd) {
+        window.appState.pinBuffer[role] = '';
+        if (role === 'teacher') {
+          window.appState.teacherUnlocked = true;
+          document.getElementById('teacher-lock-screen')?.classList.add('hidden');
+          document.getElementById('teacher-dashboard-content')?.classList.remove('hidden');
+          showToast("🔓 教職員模式已解鎖");
+        } else if (role === 'admin') {
+          window.appState.adminUnlocked = true;
+          document.getElementById('admin-lock-screen')?.classList.add('hidden');
+          document.getElementById('admin-dashboard-content')?.classList.remove('hidden');
+          showToast("🔓 管理員後台已解鎖");
+        }
+        refreshAllUI();
+      } else {
+        window.appState.pinBuffer[role] = '';
+        renderKeypad(role);
+        showToast("❌ 密碼錯誤，請重新輸入", "error");
+      }
+    };
+
+    // 支援電腦實體鍵盤輸入與 Enter 確定
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const role = window.appState.activeRole;
+      if ((role === 'teacher' && !window.appState.teacherUnlocked) || (role === 'admin' && !window.appState.adminUnlocked)) {
+        if (/^[0-9]$/.test(e.key)) handleKeypadPress(role, e.key);
+        else if (e.key === 'Backspace') handleKeypadPress(role, '⌫');
+        else if (e.key === 'Escape') handleKeypadPress(role, 'C');
+        else if (e.key === 'Enter') confirmKeypadPin(role);
+      }
+    });
+
+    renderKeypad('teacher');
+    renderKeypad('admin');
+
+    window.lockRole = (role) => {
+      window.appState.pinBuffer[role] = '';
+      if (role === 'teacher') {
+        window.appState.teacherUnlocked = false;
+        document.getElementById('teacher-lock-screen')?.classList.remove('hidden');
+        document.getElementById('teacher-dashboard-content')?.classList.add('hidden');
+        renderKeypad('teacher');
+      } else if (role === 'admin') {
+        window.appState.adminUnlocked = false;
+        document.getElementById('admin-lock-screen')?.classList.remove('hidden');
+        document.getElementById('admin-dashboard-content')?.classList.add('hidden');
+        renderKeypad('admin');
+      }
+      showToast("🔒 已鎖定畫面");
+    };
+
+    // ================= 3. 初始化才俊學校預設名單 =================
     const DEFAULT_TEACHER_NAMES = ['梁飛農', '謝穎琦', '侯慧菁', '梁賢', '張思亮', '吳騰暉', '許健濠', '陸雲龍', '江英傑', '周德儀', '郭嘉玲', '江志華', '馮嘉錤', '李念恩', '張曉敏', '林穎汶', '陳均絡', '葉愷瑩', '雷頴詩', '何永健', '張樂雯', '方崇一', '彭詠瑜', '張佩珊', '梁廣英', '羅銘婷', '伍家麗', '梁慧明', '黃鳳微', '張沅雯', '甄美華', '陳家敏', '李麗儀', '陳嘉純', '徐鎮鴻', '蔡家裕', '蘇沛宜', '林曉晴', '李麗珊', '李思朗', '葉昫澄', '李誌妍', '鍾㚸圻', '陳俊中', '郭子涵', '梁培基', '郭軒男', '黃嘉恩', '雷樂兒', 'Jonny Brown', '黃尔曼', '蘇子康', '黃曉晴', '王文超', '李穎瑤', '周珈楠', '張詠瑤', '招綺妮', '陳芳婷', '張國豪', '歐陽嘉嘉', '麥惠兒', '洪鍵聰', '姚博文', '白耀威', '朱愷文', '林俊銘', '鄭嘉熙', '陳安嫻', '林智鵬', '許敬洛', '黃文英', '池詠琳', '韋日輝', '關曉暉', '嚴明德'];
-
     const RAW_STUDENTS_BY_CLASS = {
       'P.1A': ['何楹熙','陳震鏘','陳霆鏗','劉焯燁','劉柏然','盧景朗','雷鎧謙','伍樂恩','葉鎧銓','鍾景陶'],
       'P.1B': ['范軒綽','范軒瑀','李遨揚','李睿弘','梁梓晨','倫以信','湯翎'],
@@ -511,153 +851,1138 @@
       'S.6': ['李寶桐','簡心蕎','黎靜怡','梁浚苗','梁愷晴','蘇小媛','譚詩伶','王靜雯','黃祖兒','張植深','洪兆華','賴𧙗德','劉思洛','李皓騫','李啟聰','盧汛明','潘湛軒','余梓僖']
     };
 
-    function buildInitialStudents() {
-      const list = [];
-      let idx = 101;
-      for (const [cls, names] of Object.entries(RAW_STUDENTS_BY_CLASS)) {
-        names.forEach((name, i) => {
-          list.push({
-            id: `STU-${idx++}`,
-            studentNum: `${cls}-${String(i + 1).padStart(2, '0')}`,
-            name,
-            className: cls,
-            coins: 50,
-            savings: 0
-          });
+    window.appState.teachers = DEFAULT_TEACHER_NAMES.map((name, i) => ({ id: `TCH-${i + 1}`, name, dept: '教職員' }));
+    let stuIdx = 101;
+    for (const [cls, names] of Object.entries(RAW_STUDENTS_BY_CLASS)) {
+      names.forEach((name, i) => {
+        window.appState.students.push({
+          id: `STU-${stuIdx++}`,
+          studentNum: `${cls}-${String(i + 1).padStart(2, '0')}`,
+          name,
+          className: cls,
+          coins: 50,
+          savings: 0
         });
-      }
-      return list;
+      });
     }
 
-    window.appState = {
-      teacherUnlocked: false,
-      adminUnlocked: false,
-      pinBuffer: { teacher: '', admin: '' },
-      selectedStudentIds: new Set(),
-      selectedReasonCategory: '行為表現',
-      selectedReasonTag: '禮貌待人',
-      reasonCategories: {
-        '行為表現': ['禮貌待人', '樂於助人', '守時守規', '愛護公物'],
-        '課堂表現': ['積極舉手', '專心聽講', '準時交齊功課', '小組合作優良'],
-        '特別職務': ['班長盡責', '科長服務', '風紀執勤', '校園大使'],
-        '比賽獎勵': ['校內比賽獲獎', '校外代表出賽', '進步獎'],
-        '價值觀教育': ['關愛同學', '誠實守信', '堅毅不屈', '勤勞服務']
-      },
-      classes: [...DEFAULT_CLASSES],
-      subjects: [...DEFAULT_SUBJECTS],
-      departments: [...DEFAULT_DEPARTMENTS],
-      auditCategories: [...DEFAULT_AUDIT_CATEGORIES],
-      teachers: DEFAULT_TEACHER_NAMES.map((name, i) => ({ id: `TCH-${i + 1}`, name, dept: '教職員' })),
-      students: buildInitialStudents(),
-      storeItems: [
-        { id: 'ITM-1', name: '精緻卡通文具套裝', store: '小食部合作社', price: 30, stock: 50, icon: '✏️' },
-        { id: 'ITM-2', name: '健康小食兌換券', store: '小食部合作社', price: 20, stock: 80, icon: '🍪' },
-        { id: 'ITM-3', name: '圖書館優先借書證', store: '學校圖書館', price: 40, stock: 30, icon: '📚' },
-        { id: 'ITM-4', name: '免做功課一次券', store: '訓導及教務處', price: 100, stock: 15, icon: '🎫' },
-        { id: 'ITM-5', name: '午息體育室借用券', store: '體育組', price: 25, stock: 40, icon: '🏀' }
-      ],
-      vouchers: [],
-      transactions: [],
-      auditLogs: []
+    // ================= 4. Firebase 配置與並發安全交易引擎 =================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCN3twRAov7_ovEEiB6LVdVF3Z0oqBZp68",
+      authDomain: "cjcoinsmembership.firebaseapp.com",
+      databaseURL: "https://cjcoinsmembership-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "cjcoinsmembership",
+      storageBucket: "cjcoinsmembership.firebasestorage.app",
+      messagingSenderId: "445556135693",
+      appId: "1:445556135693:web:7fedbef26d71a216284244"
     };
 
-    // ================= 內建數字密碼鍵盤邏輯 =================
-    window.renderKeypad = (role) => {
-      const container = document.getElementById(`${role}-keypad-container`);
-      if (!container) return;
-      const targetLen = ROLE_PASSWORDS[role].length;
-      const currentPin = window.appState.pinBuffer[role] || '';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const STATE_DOC_REF = doc(db, "cj_coins_platform", "school_2026_2027");
 
-      // 產生密碼圓點指示器
-      let dotsHtml = '';
-      for (let i = 0; i < targetLen; i++) {
-        const filled = i < currentPin.length;
-        dotsHtml += `<span class="w-3.5 h-3.5 rounded-full transition-all ${filled ? 'bg-blue-600 scale-110' : 'bg-slate-200'}"></span>`;
+    function showConnectionError(title, detail) {
+      const badge = document.getElementById('firebase-status-badge');
+      const banner = document.getElementById('firebase-error-banner');
+      const detailEl = document.getElementById('firebase-error-detail');
+      if (badge) {
+        badge.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold";
+        badge.innerText = `🔴 ${title}`;
       }
+      if (banner && detailEl) {
+        banner.classList.remove('hidden');
+        detailEl.innerText = detail;
+      }
+    }
 
-      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
-      const buttonsHtml = keys.map(k => {
-        const isAction = k === 'C' || k === '⌫';
+    // 常規整份狀態儲存（用於管理員結構調整）
+    async function syncToCloud() {
+      try {
+        const payload = {
+          passwords: window.appState.passwords,
+          savingsRate: window.appState.savingsRate,
+          classes: window.appState.classes,
+          subjects: window.appState.subjects,
+          departments: window.appState.departments,
+          auditCategories: window.appState.auditCategories,
+          stores: window.appState.stores,
+          teachers: window.appState.teachers,
+          students: window.appState.students,
+          storeItems: window.appState.storeItems,
+          vouchers: window.appState.vouchers,
+          transactions: window.appState.transactions,
+          auditLogs: window.appState.auditLogs,
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(STATE_DOC_REF, payload, { merge: true });
+        document.getElementById('firebase-error-banner')?.classList.add('hidden');
+      } catch (err) {
+        showConnectionError("寫入失敗", `錯誤代碼：${err.code || err.message}。請確認 Firestore 規則已開啟。`);
+        showToast("⚠️ 雲端同步寫入失敗", "error");
+      }
+    }
+
+    // 多人並發安全交易寫入（確保多名教職員同時發幣不會互相覆蓋餘額）
+    async function safeConcurrentUpdate(mutatorFn) {
+      try {
+        await runTransaction(db, async (transaction) => {
+          const sfDoc = await transaction.get(STATE_DOC_REF);
+          let cloudData = sfDoc.exists() ? sfDoc.data() : {
+            passwords: window.appState.passwords,
+            savingsRate: window.appState.savingsRate,
+            classes: window.appState.classes,
+            subjects: window.appState.subjects,
+            departments: window.appState.departments,
+            auditCategories: window.appState.auditCategories,
+            stores: window.appState.stores,
+            teachers: window.appState.teachers,
+            students: window.appState.students,
+            storeItems: window.appState.storeItems,
+            vouchers: window.appState.vouchers,
+            transactions: window.appState.transactions,
+            auditLogs: window.appState.auditLogs
+          };
+
+          // 在最新的雲端資料上執行變更
+          mutatorFn(cloudData);
+          cloudData.updatedAt = new Date().toISOString();
+          transaction.set(STATE_DOC_REF, cloudData, { merge: true });
+        });
+      } catch (err) {
+        console.warn("雲端交易衝突重試或離線本機更新:", err);
+        // 若尚未初始化雲端文件，則執行本地變更並呼叫 syncToCloud
+        mutatorFn(window.appState);
+        await syncToCloud();
+      }
+    }
+
+    window.retryFirebaseConnection = () => initFirebaseSync();
+
+    async function initFirebaseSync() {
+      const badge = document.getElementById('firebase-status-badge');
+      const banner = document.getElementById('firebase-error-banner');
+      try {
+        await signInAnonymously(auth);
+        onSnapshot(STATE_DOC_REF, (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (data.passwords) window.appState.passwords = data.passwords;
+            if (typeof data.savingsRate === 'number') window.appState.savingsRate = data.savingsRate;
+            if (data.classes) window.appState.classes = data.classes;
+            if (data.subjects) window.appState.subjects = data.subjects;
+            if (data.departments) window.appState.departments = data.departments;
+            if (data.auditCategories) window.appState.auditCategories = data.auditCategories;
+            if (data.stores) window.appState.stores = data.stores;
+            if (data.teachers) window.appState.teachers = data.teachers;
+            if (data.students) window.appState.students = data.students;
+            if (data.storeItems) window.appState.storeItems = data.storeItems;
+            if (data.vouchers) window.appState.vouchers = data.vouchers;
+            if (data.transactions) window.appState.transactions = data.transactions;
+            if (data.auditLogs) window.appState.auditLogs = data.auditLogs;
+            refreshAllUI();
+          }
+          if (badge) {
+            badge.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold";
+            badge.innerText = "🟢 Firebase 雲端即時同步中";
+          }
+          if (banner) banner.classList.add('hidden');
+        }, (error) => {
+          showConnectionError("Firestore 讀取被拒", `錯誤代碼：${error.code}。請確認 Firestore 規則允許讀寫。`);
+        });
+      } catch (e) {
+        showConnectionError("驗證未開啟", `錯誤代碼：${e.code || e.message}。請於 Firebase 開啟匿名登入。`);
+      }
+    }
+
+    window.seedDataToFirebase = async () => {
+      await syncToCloud();
+      showToast("✅ 已將全校預設名單與店舖同步至 Firebase！");
+    };
+
+    window.showToast = (msg, type = 'success') => {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-bold text-white transition transform ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'}`;
+      el.innerText = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    };
+
+    window.switchRole = (role) => {
+      window.appState.activeRole = role;
+      const btnStyles = {
+        teacher: 'bg-blue-600 text-white shadow-sm',
+        student: 'bg-blue-600 text-white shadow-sm',
+        store: 'bg-teal-600 text-white shadow-sm',
+        admin: 'bg-orange-500 text-white shadow-sm'
+      };
+      ['teacher', 'student', 'store', 'admin'].forEach(r => {
+        const view = document.getElementById(`view-${r}`);
+        const btn = document.getElementById(`role-btn-${r}`);
+        if (view) view.classList.toggle('hidden', r !== role);
+        if (btn) {
+          btn.className = r === role
+            ? `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition ${btnStyles[r]}`
+            : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+      if (role === 'teacher' && !window.appState.teacherUnlocked) renderKeypad('teacher');
+      if (role === 'admin' && !window.appState.adminUnlocked) renderKeypad('admin');
+      refreshAllUI();
+    };
+
+    // ================= 5. 教職員模式邏輯（多名教職員同步發放獎勵） =================
+    window.renderTeacherStudentList = () => {
+      const clsFilter = document.getElementById('teacher-class-filter')?.value || 'ALL';
+      const grid = document.getElementById('teacher-student-grid');
+      if (!grid) return;
+      const filtered = clsFilter === 'ALL' ? window.appState.students : window.appState.students.filter(s => s.className === clsFilter);
+      grid.innerHTML = filtered.map(s => {
+        const isSel = window.appState.selectedStudentIds.has(s.id);
         return `
-          <button type="button" onclick="handleKeypadPress('${role}', '${k}')"
-            class="keypad-btn py-3.5 rounded-2xl font-black text-lg transition shadow-sm border ${
-              isAction
-                ? 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
-                : 'bg-white text-slate-800 border-slate-200 hover:bg-blue-50 hover:border-blue-300'
-            }">
-            ${k}
-          </button>
+          <div onclick="toggleStudentSelect('${s.id}')" class="cursor-pointer p-3 rounded-xl border transition ${isSel ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-200' : 'bg-white border-slate-200'}">
+            <div class="flex justify-between items-center text-xs text-slate-500 mb-1">
+              <span class="font-bold">${s.className}</span>
+              <span class="font-black text-orange-500">${s.coins} 🪙</span>
+            </div>
+            <div class="font-black text-slate-800 text-sm">${s.name}</div>
+          </div>
         `;
       }).join('');
-
-      container.innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 mb-4 flex items-center justify-center gap-2.5 min-h-[46px]">
-          ${dotsHtml}
-        </div>
-        <div class="grid grid-cols-3 gap-2.5">
-          ${buttonsHtml}
-        </div>
-      `;
+      const cntEl = document.getElementById('selected-stu-count');
+      if (cntEl) cntEl.innerText = window.appState.selectedStudentIds.size;
     };
 
-    window.handleKeypadPress = (role, key) => {
-      const targetPwd = ROLE_PASSWORDS[role];
-      let buf = window.appState.pinBuffer[role] || '';
+    window.toggleStudentSelect = (id) => {
+      if (window.appState.selectedStudentIds.has(id)) window.appState.selectedStudentIds.delete(id);
+      else window.appState.selectedStudentIds.add(id);
+      renderTeacherStudentList();
+    };
 
-      if (key === 'C') {
-        buf = '';
-      } else if (key === '⌫') {
-        buf = buf.slice(0, -1);
-      } else {
-        if (buf.length < targetPwd.length) {
-          buf += key;
-        }
-      }
+    window.toggleSelectAllStudents = () => {
+      const clsFilter = document.getElementById('teacher-class-filter')?.value || 'ALL';
+      const filtered = clsFilter === 'ALL' ? window.appState.students : window.appState.students.filter(s => s.className === clsFilter);
+      const allSelected = filtered.every(s => window.appState.selectedStudentIds.has(s.id));
+      filtered.forEach(s => {
+        if (allSelected) window.appState.selectedStudentIds.delete(s.id);
+        else window.appState.selectedStudentIds.add(s.id);
+      });
+      renderTeacherStudentList();
+    };
 
-      window.appState.pinBuffer[role] = buf;
-      renderKeypad(role);
+    window.renderReasonSelectors = () => {
+      const catBox = document.getElementById('teacher-reason-categories');
+      const tagBox = document.getElementById('teacher-reason-tags');
+      if (!catBox || !tagBox) return;
 
-      // 當輸入長度達到目標密碼位數時自動驗證
-      if (buf.length === targetPwd.length) {
-        setTimeout(() => {
-          if (buf === targetPwd) {
-            window.appState.pinBuffer[role] = '';
-            if (role === 'teacher') {
-              window.appState.teacherUnlocked = true;
-              document.getElementById('teacher-lock-screen')?.classList.add('hidden');
-              document.getElementById('teacher-dashboard-content')?.classList.remove('hidden');
-              showToast("🔓 教職員模式已解鎖");
-            } else if (role === 'admin') {
-              window.appState.adminUnlocked = true;
-              document.getElementById('admin-lock-screen')?.classList.add('hidden');
-              document.getElementById('admin-dashboard-content')?.classList.remove('hidden');
-              showToast("🔓 管理員後台已解鎖");
-            }
-            refreshAllUI();
-          } else {
-            window.appState.pinBuffer[role] = '';
-            renderKeypad(role);
-            showToast("❌ 數字密碼錯誤，請重新輸入", "error");
+      catBox.innerHTML = Object.keys(window.appState.reasonCategories).map(cat => `
+        <button onclick="selectReasonCategory('${cat}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${window.appState.selectedReasonCategory === cat ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">
+          ${cat}
+        </button>
+      `).join('');
+
+      const tags = window.appState.reasonCategories[window.appState.selectedReasonCategory] || [];
+      tagBox.innerHTML = tags.map(tag => `
+        <button onclick="selectReasonTag('${tag}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${window.appState.selectedReasonTag === tag ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-slate-700 border-slate-300'}">
+          ${tag}
+        </button>
+      `).join('');
+    };
+
+    window.selectReasonCategory = (cat) => {
+      window.appState.selectedReasonCategory = cat;
+      window.appState.selectedReasonTag = window.appState.reasonCategories[cat][0] || '';
+      renderReasonSelectors();
+    };
+
+    window.selectReasonTag = (tag) => {
+      window.appState.selectedReasonTag = tag;
+      renderReasonSelectors();
+    };
+
+    window.setRewardAmount = (amt) => {
+      const el = document.getElementById('teacher-reward-amount');
+      if (el) el.value = amt;
+    };
+
+    window.submitTeacherReward = async () => {
+      if (window.appState.selectedStudentIds.size === 0) return showToast("請先選取至少一位學生！", "error");
+      const amt = parseInt(document.getElementById('teacher-reward-amount')?.value || '0', 10);
+      if (amt <= 0) return showToast("請輸入有效金額！", "error");
+
+      const teacherName = document.getElementById('teacher-current-select')?.value || '教職員';
+      const customNote = document.getElementById('teacher-custom-reason')?.value.trim();
+      const reason = customNote || `${window.appState.selectedReasonCategory}：${window.appState.selectedReasonTag}`;
+      const targetIds = Array.from(window.appState.selectedStudentIds);
+      const nowStr = new Date().toLocaleString('zh-HK');
+
+      // 使用並發安全交易鎖定，確保多位老師同時按發幣不會互相覆蓋
+      await safeConcurrentUpdate((data) => {
+        if (!data.students) data.students = window.appState.students;
+        if (!data.transactions) data.transactions = [];
+        data.students.forEach(s => {
+          if (targetIds.includes(s.id)) {
+            s.coins = (s.coins || 0) + amt;
+            data.transactions.unshift({
+              id: `TX-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              type: 'reward',
+              teacher: teacherName,
+              studentId: s.id,
+              studentName: s.name,
+              className: s.className,
+              reason,
+              amount: amt,
+              time: nowStr
+            });
           }
-        }, 120);
+        });
+      });
+
+      window.appState.selectedStudentIds.clear();
+      document.getElementById('teacher-custom-reason').value = '';
+      refreshAllUI();
+      showToast(`🎉 [${teacherName}] 已成功發放 +${amt} CJ Coins 給 ${targetIds.length} 位學生！`);
+    };
+
+    // ================= 6. 學生檢視模式邏輯 =================
+    window.populateStudentViewNames = () => {
+      const cls = document.getElementById('student-view-class')?.value || window.appState.classes[0];
+      const nameSel = document.getElementById('student-view-name');
+      if (!nameSel) return;
+      const list = window.appState.students.filter(s => s.className === cls);
+      nameSel.innerHTML = list.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      renderStudentView();
+    };
+
+    window.renderStudentView = () => {
+      const stuId = document.getElementById('student-view-name')?.value;
+      const stu = window.appState.students.find(s => s.id === stuId) || window.appState.students[0];
+      if (!stu) return;
+
+      document.getElementById('stu-card-class').innerText = stu.className;
+      document.getElementById('stu-cash-balance').innerText = stu.coins;
+      document.getElementById('stu-card-fullname').innerText = `${stu.name} (${stu.studentNum})`;
+      document.getElementById('stu-savings-balance').innerText = stu.savings || 0;
+      document.getElementById('stu-display-rate').innerText = window.appState.savingsRate;
+
+      const storeFilter = document.getElementById('student-store-filter')?.value || 'ALL';
+      const itemsToShow = storeFilter === 'ALL'
+        ? window.appState.storeItems
+        : window.appState.storeItems.filter(i => i.store === storeFilter);
+
+      const storeGrid = document.getElementById('student-store-grid');
+      if (storeGrid) {
+        storeGrid.innerHTML = itemsToShow.map(item => {
+          const canAfford = stu.coins >= item.price && item.stock > 0;
+          return `
+            <div class="p-4 rounded-2xl border border-slate-200 flex flex-col justify-between bg-slate-50">
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-3xl">${item.icon || '🎁'}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">庫存: ${item.stock}</span>
+                </div>
+                <h4 class="font-black text-slate-800">${item.name}</h4>
+                <p class="text-xs font-bold text-teal-700 mt-0.5">🏪 ${item.store}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t flex items-center justify-between">
+                <span class="font-black text-orange-600 text-base">${item.price} Coins</span>
+                <button onclick="redeemStoreItem('${stu.id}', '${item.id}')" ${!canAfford ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold ${canAfford ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                  ${item.stock <= 0 ? '已換罄' : (stu.coins < item.price ? '餘額不足' : '立即兌換')}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const savedBox = document.getElementById('student-vouchers-saved');
+      const usedBox = document.getElementById('student-vouchers-used');
+      const myVouchers = window.appState.vouchers.filter(v => v.studentId === stu.id);
+      if (savedBox) {
+        const active = myVouchers.filter(v => !v.used);
+        savedBox.innerHTML = active.length ? active.map(v => `
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
+            <div>
+              <p class="font-black text-sm text-blue-900">${v.icon || '🎟️'} ${v.itemName}</p>
+              <p class="text-xs text-teal-700 font-bold">店舖：${v.store || 'CJ 活力商場'}</p>
+              <p class="text-xs text-blue-600">兌換於：${v.redeemedAt}</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 bg-white rounded-lg text-blue-700 border border-blue-200">請向店長出示</span>
+          </div>
+        `).join('') : '<p class="text-xs text-slate-400">尚無待使用的獎賞券</p>';
+      }
+      if (usedBox) {
+        const used = myVouchers.filter(v => v.used);
+        usedBox.innerHTML = used.length ? used.map(v => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center opacity-70">
+            <div>
+              <p class="font-bold text-sm text-slate-700">${v.icon || '🎟️'} ${v.itemName} (${v.store || ''})</p>
+              <p class="text-xs text-slate-500">已核銷：${v.usedAt}</p>
+            </div>
+            <span class="text-xs font-bold text-slate-500">已使用</span>
+          </div>
+        `).join('') : '<p class="text-xs text-slate-400">尚無已使用紀錄</p>';
       }
     };
 
-    window.lockRole = (role) => {
-      window.appState.pinBuffer[role] = '';
-      if (role === 'teacher') {
-        window.appState.teacherUnlocked = false;
-        document.getElementById('teacher-lock-screen')?.classList.remove('hidden');
-        document.getElementById('teacher-dashboard-content')?.classList.add('hidden');
-        renderKeypad('teacher');
-      } else if (role === 'admin') {
-        window.appState.adminUnlocked = false;
-        document.getElementById('admin-lock-screen')?.classList.remove('hidden');
-        document.getElementById('admin-dashboard-content')?.classList.add('hidden');
-        renderKeypad('admin');
-      }
-      showToast("🔒 已鎖定畫面");
+    window.studentTransferToSavings = async (mode) => {
+      const stuId = document.getElementById('student-view-name')?.value;
+      const stu = window.appState.students.find(s => s.id === stuId);
+      const amt = parseInt(document.getElementById('stu-transfer-amount')?.value || '0', 10);
+      if (!stu || amt <= 0) return showToast("請輸入有效金額！", "error");
+
+      if (mode === 'deposit' && stu.coins < amt) return showToast("現金戶口餘額不足！", "error");
+      if (mode === 'withdraw' && (stu.savings || 0) < amt) return showToast("儲蓄戶口餘額不足！", "error");
+
+      await safeConcurrentUpdate((data) => {
+        const targetStu = data.students.find(s => s.id === stuId);
+        if (!targetStu) return;
+        if (mode === 'deposit') {
+          targetStu.coins -= amt;
+          targetStu.savings = (targetStu.savings || 0) + amt;
+        } else {
+          targetStu.savings -= amt;
+          targetStu.coins += amt;
+        }
+      });
+
+      document.getElementById('stu-transfer-amount').value = '';
+      refreshAllUI();
+      showToast(mode === 'deposit' ? `🏦 已存入 ${amt} Coins 至儲蓄戶口！` : `💵 已提取 ${amt} Coins 至現金戶口！`);
     };
 
-    // ================= Firebase 同步與診斷邏輯 =================
-    function showConnectionError(
+    window.redeemStoreItem = async (stuId, itemId) => {
+      const stu = window.appState.students.find(s => s.id === stuId);
+      const item = window.appState.storeItems.find(i => i.id === itemId);
+      if (!stu || !item || stu.coins < item.price || item.stock <= 0) return;
+
+      const nowStr = new Date().toLocaleString('zh-HK');
+      await safeConcurrentUpdate((data) => {
+        const sObj = data.students.find(s => s.id === stuId);
+        const iObj = data.storeItems.find(i => i.id === itemId);
+        if (!sObj || !iObj || sObj.coins < iObj.price || iObj.stock <= 0) return;
+
+        sObj.coins -= iObj.price;
+        iObj.stock -= 1;
+        if (!data.vouchers) data.vouchers = [];
+        if (!data.transactions) data.transactions = [];
+
+        data.vouchers.unshift({
+          id: `VCH-${Date.now()}`,
+          studentId: sObj.id,
+          studentName: sObj.name,
+          className: sObj.className,
+          store: iObj.store,
+          itemId: iObj.id,
+          itemName: iObj.name,
+          icon: iObj.icon || '🎁',
+          price: iObj.price,
+          used: false,
+          redeemedAt: nowStr
+        });
+
+        data.transactions.unshift({
+          id: `TX-${Date.now()}`,
+          type: 'redeem',
+          store: iObj.store,
+          studentId: sObj.id,
+          studentName: sObj.name,
+          className: sObj.className,
+          itemName: iObj.name,
+          amount: iObj.price,
+          time: nowStr
+        });
+      });
+
+      refreshAllUI();
+      showToast(`🎁 兌換成功！請前往「${item.store}」向店長出示獎賞券！`);
+    };
+
+    // ================= 7. 店長模式邏輯 (Store Manager) =================
+    window.switchStoreTab = (tab) => {
+      ['vouchers', 'products', 'sales'].forEach(t => {
+        const panel = document.getElementById(`store-panel-${t}`);
+        const btn = document.getElementById(`s-tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white'
+            : 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700';
+        }
+      });
+      renderStoreManagerView();
+    };
+
+    window.renderStoreManagerView = () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      if (!currentStore) return;
+
+      // 計算本店舖累積營收結餘（來自該店舖的所有兌換券金額總和）
+      const storeVouchers = window.appState.vouchers.filter(v => v.store === currentStore);
+      const totalRevenue = storeVouchers.reduce((sum, v) => sum + (v.price || 0), 0);
+      const revEl = document.getElementById('store-revenue-balance');
+      if (revEl) revEl.innerText = totalRevenue;
+
+      renderStoreVouchers();
+      renderStoreProducts();
+      renderStoreSalesTable();
+    };
+
+    window.renderStoreVouchers = () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const clsFilter = document.getElementById('store-voucher-class-filter')?.value || 'ALL';
+      const statusFilter = document.getElementById('store-voucher-status-filter')?.value || 'PENDING';
+      const grid = document.getElementById('store-vouchers-grid');
+      if (!grid) return;
+
+      let list = window.appState.vouchers.filter(v => v.store === currentStore);
+      if (clsFilter !== 'ALL') list = list.filter(v => v.className === clsFilter);
+      if (statusFilter === 'PENDING') list = list.filter(v => !v.used);
+      else if (statusFilter === 'USED') list = list.filter(v => v.used);
+
+      if (list.length === 0) {
+        grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6 text-center">「${currentStore}」目前沒有符合篩選條件的獎賞券。</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(v => `
+        <div class="p-4 rounded-2xl border ${v.used ? 'bg-slate-50 border-slate-200 opacity-65' : 'bg-orange-50 border-orange-300'}">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-white text-slate-800 border border-slate-200">
+              ${v.className || ''} ${v.studentName}
+            </span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${v.used ? 'bg-slate-200 text-slate-600' : 'bg-orange-500 text-white'}">
+              ${v.used ? '已核銷' : '待核銷'}
+            </span>
+          </div>
+          <h4 class="font-black text-base text-slate-900 mt-2">${v.icon || '🎟️'} ${v.itemName}</h4>
+          <p class="text-xs text-slate-500 mt-1">價值：${v.price} Coins | 兌換於：${v.redeemedAt}</p>
+          ${!v.used
+            ? `<button onclick="storeVerifyVoucher('${v.id}')" class="mt-3 w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-black hover:opacity-95">✅ 店長確認核銷（標記已領取）</button>`
+            : `<p class="mt-3 text-xs font-bold text-emerald-700">核銷時間：${v.usedAt || ''}</p>`
+          }
+        </div>
+      `).join('');
+    };
+
+    window.storeVerifyVoucher = async (voucherId) => {
+      const nowStr = new Date().toLocaleString('zh-HK');
+      await safeConcurrentUpdate((data) => {
+        const v = (data.vouchers || []).find(item => item.id === voucherId);
+        if (v) {
+          v.used = true;
+          v.usedAt = nowStr;
+        }
+      });
+      refreshAllUI();
+      showToast("✅ 店長已成功核銷該獎賞券！");
+    };
+
+    window.renderStoreProducts = () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const grid = document.getElementById('store-products-grid');
+      if (!grid) return;
+
+      const items = window.appState.storeItems.filter(i => i.store === currentStore);
+      if (items.length === 0) {
+        grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6 text-center">「${currentStore}」尚未上架任何獎賞產品，請點擊右上角新增。</p>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-3xl">${item.icon || '🎁'}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">庫存：${item.stock}</span>
+            </div>
+            <h4 class="font-black text-slate-800">${item.name}</h4>
+            <p class="text-sm font-black text-orange-600 mt-1">${item.price} CJ Coins</p>
+          </div>
+          <div class="mt-4 pt-3 border-t flex gap-2">
+            <button onclick="storeRestockProduct('${item.id}')" class="flex-1 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">+ 補貨/改價</button>
+            <button onclick="storeDeleteProduct('${item.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">下架</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.promptStoreAddProduct = async () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const name = prompt(`為「${currentStore}」新增獎賞產品名稱：`);
+      if (!name || !name.trim()) return;
+      const price = parseInt(prompt("所需 CJ Coins 價格：", "30") || "30", 10);
+      const stock = parseInt(prompt("初始庫存數量：", "20") || "20", 10);
+
+      await safeConcurrentUpdate((data) => {
+        if (!data.storeItems) data.storeItems = [];
+        data.storeItems.push({
+          id: `ITM-${Date.now()}`,
+          name: name.trim(),
+          store: currentStore,
+          price: isNaN(price) ? 30 : price,
+          stock: isNaN(stock) ? 20 : stock,
+          icon: '🎁'
+        });
+      });
+
+      refreshAllUI();
+      showToast(`🎁 已於「${currentStore}」上架新產品：${name.trim()}`);
+    };
+
+    window.storeRestockProduct = async (itemId) => {
+      const item = window.appState.storeItems.find(i => i.id === itemId);
+      if (!item) return;
+      const newStock = prompt(`更新「${item.name}」的庫存數量：`, item.stock);
+      const newPrice = prompt(`更新「${item.name}」的 Coins 價格：`, item.price);
+      await safeConcurrentUpdate((data) => {
+        const target = (data.storeItems || []).find(i => i.id === itemId);
+        if (target) {
+          if (newStock !== null && !isNaN(parseInt(newStock, 10))) target.stock = parseInt(newStock, 10);
+          if (newPrice !== null && !isNaN(parseInt(newPrice, 10))) target.price = parseInt(newPrice, 10);
+        }
+      });
+      refreshAllUI();
+      showToast("✅ 已更新產品價格與庫存");
+    };
+
+    window.storeDeleteProduct = async (itemId) => {
+      if (!confirm("確定要下架此獎賞產品嗎？")) return;
+      await safeConcurrentUpdate((data) => {
+        data.storeItems = (data.storeItems || []).filter(i => i.id !== itemId);
+      });
+      refreshAllUI();
+      showToast("🗑️ 已下架產品");
+    };
+
+    window.renderStoreSalesTable = () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const tbody = document.getElementById('store-sales-tbody');
+      const countEl = document.getElementById('store-sales-count');
+      if (!tbody) return;
+
+      const list = window.appState.vouchers.filter(v => v.store === currentStore);
+      if (countEl) countEl.innerText = list.length;
+
+      tbody.innerHTML = list.map(v => `
+        <tr>
+          <td class="p-3 text-xs text-slate-500">${v.redeemedAt}</td>
+          <td class="p-3 font-bold">${v.className || '-'}</td>
+          <td class="p-3 font-bold">${v.studentName}</td>
+          <td class="p-3">${v.itemName}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${v.used ? 'bg-slate-200 text-slate-600' : 'bg-orange-100 text-orange-600'}">
+              ${v.used ? '已核銷' : '待領取'}
+            </span>
+          </td>
+          <td class="p-3 text-right font-black text-emerald-600">+${v.price}</td>
+        </tr>
+      `).join('');
+    };
+
+    // ================= 8. 管理員模式邏輯 =================
+    window.switchAdminTab = (tab) => {
+      ['overview', 'roster', 'mall', 'savings', 'finance', 'security'].forEach(t => {
+        const panel = document.getElementById(`admin-panel-${t}`);
+        const btn = document.getElementById(`a-tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white'
+            : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700';
+        }
+      });
+      refreshAllUI();
+    };
+
+    // 管理員：編輯名單與組織
+    window.addEntityItem = async (key, inputId) => {
+      const input = document.getElementById(inputId);
+      const val = input?.value.trim();
+      if (!val) return;
+      if (!window.appState[key].includes(val)) {
+        window.appState[key].push(val);
+        input.value = '';
+        refreshAllUI();
+        await syncToCloud();
+        showToast(`✅ 已新增「${val}」`);
+      }
+    };
+
+    window.removeEntityItem = async (key, val) => {
+      window.appState[key] = window.appState[key].filter(item => item !== val);
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`🗑️ 已移除「${val}」`);
+    };
+
+    window.promptAddTeacher = async () => {
+      const name = prompt("請輸入新教職員姓名：");
+      if (!name || !name.trim()) return;
+      window.appState.teachers.unshift({ id: `TCH-${Date.now()}`, name: name.trim(), dept: '教職員' });
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`✅ 已新增教職員：${name.trim()}`);
+    };
+
+    window.deleteTeacher = async (id) => {
+      window.appState.teachers = window.appState.teachers.filter(t => t.id !== id);
+      refreshAllUI();
+      await syncToCloud();
+    };
+
+    window.promptAddStudent = async () => {
+      const cls = document.getElementById('admin-student-class-filter')?.value || window.appState.classes[0];
+      const name = prompt(`請輸入新增至 ${cls} 班的學生姓名：`);
+      if (!name || !name.trim()) return;
+      window.appState.students.unshift({
+        id: `STU-${Date.now()}`,
+        studentNum: `${cls}-NEW`,
+        name: name.trim(),
+        className: cls,
+        coins: 50,
+        savings: 0
+      });
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`✅ 已新增學生：${name.trim()}`);
+    };
+
+    window.editStudentCoins = async (id) => {
+      const stu = window.appState.students.find(s => s.id === id);
+      if (!stu) return;
+      const newVal = prompt(`修改 ${stu.name} 的現金 Coins 餘額：`, stu.coins);
+      if (newVal !== null && !isNaN(parseInt(newVal, 10))) {
+        stu.coins = parseInt(newVal, 10);
+        refreshAllUI();
+        await syncToCloud();
+        showToast(`✅ 已更新 ${stu.name} 餘額為 ${stu.coins}`);
+      }
+    };
+
+    window.deleteStudent = async (id) => {
+      window.appState.students = window.appState.students.filter(s => s.id !== id);
+      refreshAllUI();
+      await syncToCloud();
+    };
+
+    // 管理員：商場管理（編輯店舖名稱與商品）
+    window.addNewStoreName = async () => {
+      const input = document.getElementById('new-store-name-input');
+      const val = input?.value.trim();
+      if (!val) return;
+      if (window.appState.stores.includes(val)) return showToast("店舖名稱已存在！", "error");
+      window.appState.stores.push(val);
+      input.value = '';
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`🏪 已新增店舖：「${val}」`);
+    };
+
+    window.renameStoreName = async (oldName) => {
+      const newName = prompt(`修改店舖名稱「${oldName}」為：`, oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const trimmed = newName.trim();
+      window.appState.stores = window.appState.stores.map(s => s === oldName ? trimmed : s);
+      // 同步更新該店舖下的商品與兌換券歸屬
+      window.appState.storeItems.forEach(i => { if (i.store === oldName) i.store = trimmed; });
+      window.appState.vouchers.forEach(v => { if (v.store === oldName) v.store = trimmed; });
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`✅ 已將店舖更名為「${trimmed}」`);
+    };
+
+    window.deleteStoreName = async (storeName) => {
+      if (window.appState.stores.length <= 1) return showToast("至少需保留一間店舖！", "error");
+      if (!confirm(`確定要刪除店舖「${storeName}」嗎？`)) return;
+      window.appState.stores = window.appState.stores.filter(s => s !== storeName);
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`🗑️ 已移除店舖「${storeName}」`);
+    };
+
+    window.promptAdminAddStoreItem = async () => {
+      const store = prompt(`所屬店舖名稱（現有：${window.appState.stores.join('、')}）：`, window.appState.stores[0]);
+      if (!store) return;
+      const name = prompt("禮品名稱：");
+      if (!name) return;
+      const price = parseInt(prompt("所需 Coins 價格：", "30") || "30", 10);
+      const stock = parseInt(prompt("初始庫存數量：", "20") || "20", 10);
+      window.appState.storeItems.push({
+        id: `ITM-${Date.now()}`,
+        name: name.trim(),
+        store: store.trim(),
+        price,
+        stock,
+        icon: '🎁'
+      });
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`🎁 已上架新禮品：${name}`);
+    };
+
+    // 管理員：儲蓄計劃管理與利率編輯
+    window.saveGlobalSavingsRate = async () => {
+      const val = parseFloat(document.getElementById('admin-savings-rate-input')?.value || '5');
+      if (isNaN(val) || val < 0) return showToast("請輸入有效利率數字", "error");
+      window.appState.savingsRate = val;
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`✅ 全校儲蓄利率已更新為 ${val}%！`);
+    };
+
+    window.renderAdminSavingsList = () => {
+      const cls = document.getElementById('admin-savings-class-filter')?.value || window.appState.classes[0];
+      const rate = (window.appState.savingsRate || 5) / 100;
+      const tbody = document.getElementById('admin-savings-tbody');
+      if (!tbody) return;
+      const list = window.appState.students.filter(s => s.className === cls);
+      tbody.innerHTML = list.map(s => {
+        const estInterest = Math.floor((s.savings || 0) * rate);
+        return `
+          <tr>
+            <td class="p-3 text-slate-500">${s.studentNum}</td>
+            <td class="p-3 font-bold">${s.name}</td>
+            <td class="p-3">${s.className}</td>
+            <td class="p-3 font-bold text-blue-600">${s.coins}</td>
+            <td class="p-3 font-bold text-emerald-600">${s.savings || 0}</td>
+            <td class="p-3 font-black text-orange-500">+${estInterest}</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.adminDistributeClassInterest = async () => {
+      const cls = document.getElementById('admin-savings-class-filter')?.value;
+      const rate = (window.appState.savingsRate || 5) / 100;
+      let totalPaid = 0;
+      await safeConcurrentUpdate((data) => {
+        (data.students || []).forEach(s => {
+          if (s.className === cls && (s.savings || 0) > 0) {
+            const interest = Math.max(1, Math.floor(s.savings * rate));
+            s.savings += interest;
+            totalPaid += interest;
+          }
+        });
+      });
+      refreshAllUI();
+      showToast(`💰 管理員已為 ${cls} 班派發共 ${totalPaid} Coins 儲蓄利息！`);
+    };
+
+    // 管理員：財政（CJ Coins 存取記錄）
+    window.promptAddAuditCategory = async () => {
+      const cat = prompt("請輸入新的入帳部門類別名稱：");
+      if (cat && cat.trim()) {
+        window.appState.auditCategories.push(cat.trim());
+        refreshAllUI();
+        await syncToCloud();
+      }
+    };
+
+    window.updateAuditTargetOptions = () => {
+      const cat = document.getElementById('audit-category-select')?.value;
+      const targetSel = document.getElementById('audit-target-select');
+      if (!targetSel) return;
+      let options = [];
+      if (cat === '班級經營') options = window.appState.classes;
+      else if (cat === '科組') options = window.appState.subjects;
+      else options = window.appState.departments;
+      targetSel.innerHTML = options.map(o => `<option value="${o}">${o}</option>`).join('');
+    };
+
+    window.submitAuditDeposit = async () => {
+      const cat = document.getElementById('audit-category-select')?.value;
+      const target = document.getElementById('audit-target-select')?.value;
+      const amount = parseInt(document.getElementById('audit-amount-input')?.value || '0', 10);
+      if (amount <= 0) return showToast("請輸入有效入帳金額！", "error");
+
+      window.appState.auditLogs.unshift({
+        id: `AUD-${Date.now()}`,
+        category: cat,
+        target,
+        amount,
+        reason: '管理員部門撥款入帳',
+        time: new Date().toLocaleString('zh-HK')
+      });
+      refreshAllUI();
+      await syncToCloud();
+      showToast(`✅ 已登記「${cat} - ${target}」入帳 ${amount} Coins！`);
+    };
+
+    // 管理員：密碼設定
+    window.saveRolePasswords = async () => {
+      const tPwd = document.getElementById('setting-teacher-pwd')?.value.trim();
+      const aPwd = document.getElementById('setting-admin-pwd')?.value.trim();
+      if (!/^\d{4,16}$/.test(tPwd) || !/^\d{4,16}$/.test(aPwd)) {
+        return showToast("⚠️ 密碼必須為 4 至 16 位純數字！", "error");
+      }
+      window.appState.passwords.teacher = tPwd;
+      window.appState.passwords.admin = aPwd;
+      await syncToCloud();
+      showToast("🔐 教職員與管理員密碼已成功更新並同步至雲端！");
+    };
+
+    // Excel 匯入與範本下載
+    window.handleExcelUpload = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+        let importedCount = 0;
+
+        rows.forEach((row, i) => {
+          const cls = row['班別'] || row['班級'] || row['Class'];
+          const name = row['姓名'] || row['學生姓名'] || row['Name'];
+          const stuNum = row['學號'] || row['ID'] || `${cls}-${i + 1}`;
+          const coins = parseInt(row['Coins'] || row['點數'] || '50', 10);
+
+          if (cls && name) {
+            if (!window.appState.classes.includes(String(cls).trim())) {
+              window.appState.classes.push(String(cls).trim());
+            }
+            window.appState.students.push({
+              id: `STU-IMP-${Date.now()}-${i}`,
+              studentNum: String(stuNum),
+              name: String(name).trim(),
+              className: String(cls).trim(),
+              coins: isNaN(coins) ? 50 : coins,
+              savings: 0
+            });
+            importedCount++;
+          }
+        });
+
+        refreshAllUI();
+        await syncToCloud();
+        showToast(`📥 成功匯入 ${importedCount} 筆學生資料並同步至 Firebase！`);
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    window.downloadExcelTemplate = () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { '班別': 'P.1A', '學號': 'A201', '姓名': '陳大文', 'Coins': 50 },
+        { '班別': 'P.1B', '學號': 'A202', '姓名': '李小美', 'Coins': 50 }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "學生名單範本");
+      XLSX.writeFile(wb, "CJ_Coins_學生名單匯入範本.xlsx");
+    };
+
+    // ================= 9. 全域介面同步渲染函數 =================
+    window.refreshAllUI = () => {
+      // 班別下拉選單同步
+      const classSelectIds = ['teacher-class-filter', 'student-view-class', 'store-voucher-class-filter', 'admin-student-class-filter', 'admin-savings-class-filter'];
+      classSelectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const currentVal = el.value;
+        const hasAll = ['teacher-class-filter', 'store-voucher-class-filter', 'admin-student-class-filter'].includes(id);
+        const prefix = hasAll ? '<option value="ALL">全部班別</option>' : '';
+        el.innerHTML = prefix + window.appState.classes.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (currentVal) el.value = currentVal;
+      });
+
+      // 店舖下拉選單同步
+      ['store-manager-select', 'student-store-filter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        const prefix = id === 'student-store-filter' ? '<option value="ALL">全部商場店舖</option>' : '';
+        el.innerHTML = prefix + window.appState.stores.map(s => `<option value="${s}">${s}</option>`).join('');
+        if (prev && (prev === 'ALL' || window.appState.stores.includes(prev))) el.value = prev;
+      });
+
+      // 教職員名單下拉選單
+      const tSel = document.getElementById('teacher-current-select');
+      if (tSel) {
+        const curT = tSel.value;
+        tSel.innerHTML = window.appState.teachers.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        if (curT) tSel.value = curT;
+      }
+
+      // 教職員介面渲染
+      renderTeacherStudentList();
+      renderReasonSelectors();
+      const liveFeed = document.getElementById('teacher-live-feed');
+      if (liveFeed) {
+        const rewardTxs = window.appState.transactions.filter(t => t.type === 'reward').slice(0, 15);
+        liveFeed.innerHTML = rewardTxs.length ? rewardTxs.map(t => `
+          <div class="flex flex-wrap justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <span class="font-black text-blue-700">${t.teacher}</span> 獎勵了
+              <span class="font-bold text-slate-900">${t.className} ${t.studentName}</span>
+              <span class="text-xs text-slate-500">（${t.reason}）</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-black text-orange-500">+${t.amount} Coins</span>
+              <span class="text-xs text-slate-400">${t.time}</span>
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-slate-400">尚無發放紀錄</p>';
+      }
+
+      // 學生介面渲染
+      if (!document.getElementById('view-student').classList.contains('hidden')) {
+        if (!document.getElementById('student-view-name').value) populateStudentViewNames();
+        else renderStudentView();
+      }
+
+      // 店長介面渲染
+      if (!document.getElementById('view-store').classList.contains('hidden')) {
+        renderStoreManagerView();
+      }
+
+      // 管理員數據統計
+      const totalCash = window.appState.students.reduce((sum, s) => sum + (s.coins || 0), 0);
+      const totalSavings = window.appState.students.reduce((sum, s) => sum + (s.savings || 0), 0);
+      if (document.getElementById('stat-total-students')) document.getElementById('stat-total-students').innerText = window.appState.students.length;
+      if (document.getElementById('stat-total-teachers')) document.getElementById('stat-total-teachers').innerText = window.appState.teachers.length;
+      if (document.getElementById('stat-total-cash')) document.getElementById('stat-total-cash').innerText = totalCash;
+      if (document.getElementById('stat-total-savings')) document.getElementById('stat-total-savings').innerText = totalSavings;
+
+      // 管理員各店舖營收看板
+      const storeRevBox = document.getElementById('rank-store-revenues');
+      if (storeRevBox) {
+        storeRevBox.innerHTML = window.appState.stores.map(st => {
+          const rev = window.appState.vouchers.filter(v => v.store === st).reduce((s, v) => s + (v.price || 0), 0);
+          return `
+            <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-slate-800">🏪 ${st}</span>
+              <span class="font-black text-teal-700">${rev} Coins</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 管理員賺幣排行榜
+      const topEarners = [...window.appState.students].sort((a, b) => b.coins - a.coins).slice(0, 5);
+      const earnBox = document.getElementById('rank-top-earners');
+      if (earnBox) {
+        earnBox.innerHTML = topEarners.map((s, idx) => `
+          <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span><b>#${idx + 1}</b> ${s.name} (${s.className})</span>
+            <span class="font-black text-orange-600">${s.coins} Coins</span>
+          </div>
+        `).join('');
+      }
+
+      // 管理員組織標籤渲染
+      const renderChips = (elId, key) => {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        box.innerHTML = window.appState[key].map(item => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">
+            ${item}
+            <button onclick="removeEntityItem('${key}', '${item}')" class="text-rose-500 hover:text-rose-700">×</button>
+          </span>
+        `).join('');
+      };
+      renderChips('admin-classes-list', 'classes');
+      renderChips('admin-subjects-list', 'subjects');
+      renderChips('admin-departments-list', 'departments');
+
+      // 管理員教職員與學生表格
+      const tBody = document.getElementById('admin-teachers-tbody');
+      if (tBody) {
+        document.getElementById('admin-teacher-count').innerText = window.appState.teachers.length;
+        tBody.innerHTML = window.appState.teachers.map(t => `
+          <tr>
+            <td class="p-2.5 font-bold">${t.name}</td>
+            <td class="p-2.5 text-slate-500">${t.dept}</td>
+            <td class="p-2.5 text-right"><button onclick="deleteTeacher('${t.id}')" class="text-rose-600 text-xs font-bold">刪除</button></td>
+          </tr>
+        `).join('');
+      }
+
+      window.renderAdminStudentsTable = () => {
+        const sBody = document.getElementById('admin-students-tbody');
+        if (!sBody) return;
+        const filter = document.getElementById('admin-student-class-filter')?.value || 'ALL';
+        const list = filter === 'ALL' ? window.appState.students : window.appState.students.filter(s => s.className === filter);
+        document.getElementById('admin-student-count').innerText = list.length;
+        sBody.innerHTML = list.map(s => `
+          <tr>
+            <td class="p-2.5 font-bold">${s.className}</td>
+            <td class="p-2.5">${s.name}</td>
+            <td class="p-2.5 font-black text-blue-600">${s.coins}</td>
+            <td class="p-2.5 text-right space-x-2">
+              <button onclick="editStudentCoins('${s.id}')" class="text-blue-600 text-xs font-bold">調幣</button>
+              <button onclick="deleteStudent('${s.id}')" class="text-rose-600 text-xs font-bold">刪除</button>
+            </td>
+          </tr>
+        `).join('');
+      };
+      renderAdminStudentsTable();
+
+      // 管理員商場店舖卡片渲染
+      const adminStoresBox = document.getElementById('admin-stores-list');
+      if (adminStoresBox) {
+        adminStoresBox.innerHTML = window.appState.stores.map(st => `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+            <span class="font-black text-slate-800">🏪 ${st}</span>
+            <div class="flex gap-2">
+              <button onclick="renameStoreName('${st}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-blue-600">更名</button>
+              <button onclick="deleteStoreName('${st}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-xs font-bold text-rose-600">刪除</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const adminStoreGrid = document.getElementById('admin-store-items-grid');
+      if (adminStoreGrid) {
+        adminStoreGrid.innerHTML = window.appState.storeItems.map(item => `
+          <div class="p-4 rounded-xl border border-slate-200 flex justify-between items-center">
+            <div>
+              <p class="font-black">${item.icon || '🎁'} ${item.name}</p>
+              <p class="text-xs font-bold text-teal-700">${item.store}</p>
+              <p class="text-xs text-slate-500">${item.price} Coins | 庫存：${item.stock}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 管理員儲蓄與利率設定
+      const rateInput = document.getElementById('admin-savings-rate-input');
+      if (rateInput && document.activeElement !== rateInput) rateInput.value = window.appState.savingsRate;
+      renderAdminSavingsList();
+
+      // 管理員財政存取記錄
+      const audCatSel = document.getElementById('audit-category-select');
+      if (audCatSel) {
+        const prev = audCatSel.value;
+        audCatSel.innerHTML = window.appState.auditCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prev) audCatSel.value = prev;
+        updateAuditTargetOptions();
+      }
+      const audBody = document.getElementById('admin-audit-tbody');
+      if (audBody) {
+        audBody.innerHTML = window.appState.auditLogs.map(log => `
+          <tr>
+            <td class="p-3 text-xs text-slate-500">${log.time}</td>
+            <td class="p-3 font-bold">${log.category}</td>
+            <td class="p-3 font-bold text-blue-700">${log.target}</td>
+            <td class="p-3">${log.reason}</td>
+            <td class="p-3 text-right font-black text-emerald-600">+${log.amount}</td>
+          </tr>
+        `).join('');
+      }
+
+      // 管理員系統密碼欄位同步顯示
+      const setTPwd = document.getElementById('setting-teacher-pwd');
+      const setAPwd = document.getElementById('setting-admin-pwd');
+      if (setTPwd && document.activeElement !== setTPwd) setTPwd.value = window.appState.passwords.teacher;
+      if (setAPwd && document.activeElement !== setAPwd) setAPwd.value = window.appState.passwords.admin;
+    };
+
+    refreshAllUI();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
