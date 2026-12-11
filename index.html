@@ -106,7 +106,9 @@
     .text-emerald-600 { color: #059669; }
     .text-emerald-700 { color: #047857; }
     .text-emerald-800 { color: #065f46; }
+    .bg-teal-50 { background-color: #f0fdfa; }
     .bg-teal-600 { background-color: #0d9488; }
+    .border-teal-200 { border-color: #99f6e4; }
     .text-teal-700 { color: #0f766e; }
     .bg-rose-50 { background-color: #fff1f2; }
     .bg-rose-100 { background-color: #ffe4e6; }
@@ -279,7 +281,7 @@
         <div class="flex justify-between items-start">
           <div>
             <p class="text-xs uppercase tracking-wider opacity-80">CJ Cash Account</p>
-            <h3 class="text-lg font-bold mt-0.5">💵 現金戶口（可用於商場兌換）</h3>
+            <h3 class="text-lg font-bold mt-0.5">💵 現金戶口（可用於商場消費）</h3>
           </div>
           <span id="stu-card-class" class="px-3 py-1 rounded-full bg-white bg-opacity-20 text-xs font-bold">P.1A</span>
         </div>
@@ -314,8 +316,8 @@
     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
       <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
         <div>
-          <h2 class="font-black text-lg text-slate-800">🛍️ CJ 活力商場（依現金餘額兌換）</h2>
-          <p class="text-xs text-slate-500">兌換後請前往對應店舖向「店長」出示電子獎賞券核銷</p>
+          <h2 class="font-black text-lg text-slate-800">🛍️ CJ 活力商場（可線上兌換或至實體店舖收銀結帳）</h2>
+          <p class="text-xs text-slate-500">線上兌換後請前往對應店舖向「店長」出示電子獎賞券核銷</p>
         </div>
         <select id="student-store-filter" onchange="renderStudentView()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-50"></select>
       </div>
@@ -334,36 +336,204 @@
     </div>
   </main>
 
-  <!-- ==================== 3. 店長模式 (新增角色：管理店舖產品、核銷獎賞券、學生消費、店舖結餘) ==================== -->
+  <!-- ==================== 3. 店長模式（收銀系統 POS、貨品清單 + Excel 上載、核銷獎賞券） ==================== -->
   <main id="view-store" class="hidden max-w-7xl mx-auto px-4 pt-6">
-    <!-- 頂部店舖選擇與營收結餘看板 -->
+    <!-- 頂部店舖選擇與營業額結餘看板 -->
     <div class="store-banner text-white p-6 rounded-3xl shadow-md mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider opacity-80">CJ Mall Store Manager</span>
         <div class="flex flex-wrap items-center gap-3 mt-1">
           <h2 class="text-2xl font-black">🏪 目前管理店舖：</h2>
-          <select id="store-manager-select" onchange="renderStoreManagerView()" class="text-slate-900 font-black text-base rounded-xl px-4 py-2 bg-white shadow focus:outline-none"></select>
+          <select id="store-manager-select" onchange="onStoreSelectionChanged()" class="text-slate-900 font-black text-base rounded-xl px-4 py-2 bg-white shadow focus:outline-none"></select>
         </div>
       </div>
-      <div class="bg-white bg-opacity-20 px-6 py-4 rounded-2xl text-right">
-        <p class="text-xs font-bold opacity-90">💰 本店舖累積營收結餘</p>
-        <p class="text-3xl font-black mt-0.5"><span id="store-revenue-balance">0</span> <span class="text-sm font-bold">CJ Coins</span></p>
+      <div class="flex flex-wrap gap-3">
+        <div class="bg-white bg-opacity-20 px-5 py-3 rounded-2xl text-right">
+          <p class="text-xs font-bold opacity-90">📅 本店今日營業額</p>
+          <p class="text-2xl font-black mt-0.5"><span id="store-today-revenue">0</span> <span class="text-xs font-bold">Coins</span></p>
+        </div>
+        <div class="bg-white bg-opacity-20 px-5 py-3 rounded-2xl text-right">
+          <p class="text-xs font-bold opacity-90">💰 本店累積總結餘</p>
+          <p class="text-2xl font-black mt-0.5"><span id="store-revenue-balance">0</span> <span class="text-xs font-bold">Coins</span></p>
+        </div>
       </div>
     </div>
 
-    <!-- 店長功能分頁 -->
+    <!-- 店長功能三大分頁 -->
     <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap gap-2">
-      <button onclick="switchStoreTab('vouchers')" id="s-tab-vouchers" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white">🎟️ 1. 核銷獎賞券</button>
-      <button onclick="switchStoreTab('products')" id="s-tab-products" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">📦 2. 本店獎賞產品管理</button>
-      <button onclick="switchStoreTab('sales')" id="s-tab-sales" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">🧾 3. 學生消費與營業紀錄</button>
+      <button onclick="switchStoreTab('pos')" id="s-tab-pos" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white">🧾 1. 收銀系統 (POS)</button>
+      <button onclick="switchStoreTab('products')" id="s-tab-products" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">📦 2. 貨品清單 (支援 Excel 上載)</button>
+      <button onclick="switchStoreTab('vouchers')" id="s-tab-vouchers" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">🎟️ 3. 核銷獎賞券</button>
     </div>
 
-    <!-- 店長分頁 1：核銷獎賞券 (從教職員模式轉移至此) -->
-    <section id="store-panel-vouchers" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+    <!-- 店長分頁 1：收銀系統 (輸入貨品編號、數量，系統自動結算金額) -->
+    <section id="store-panel-pos" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- 左側：掃描/輸入貨品編號與數量 -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="font-black text-lg text-slate-800 mb-1">🧾 店舖收銀台（輸入貨品編號與數量）</h3>
+          <p class="text-xs text-slate-500 mb-4">輸入本店貨品編號（如 A01）與購買數量，或直接點擊下方本店貨品快速加入結算清單</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end mb-5 bg-teal-50 p-4 rounded-2xl border border-teal-200">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold text-teal-800 mb-1">貨品編號 (SKU)：</label>
+              <input type="text" id="pos-sku-input" placeholder="例如：A01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-black uppercase bg-white" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold text-teal-800 mb-1">購買數量：</label>
+              <input type="number" id="pos-qty-input" value="1" min="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-black text-center bg-white" />
+            </div>
+            <div class="sm:col-span-3">
+              <button onclick="addPosItemToCart()" class="w-full py-2.5 px-3 rounded-xl bg-teal-600 text-white font-black text-sm shadow hover:opacity-95">
+                ➕ 加入結算
+              </button>
+            </div>
+          </div>
+
+          <!-- 快速點選本店貨品捷徑 -->
+          <div>
+            <p class="text-xs font-bold text-slate-500 mb-2">⚡ 本店可售貨品一覽（點擊可直接帶入編號）：</p>
+            <div id="pos-quick-items" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- 本店今日收銀交易紀錄 -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="font-black text-base text-slate-800 mb-3">📋 本店最近收銀與消費明細</h3>
+          <div class="overflow-x-auto max-h-64">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 sticky top-0">
+                <tr>
+                  <th class="p-2.5">時間</th>
+                  <th class="p-2.5">消費學生</th>
+                  <th class="p-2.5">購買明細</th>
+                  <th class="p-2.5 text-right">結算金額</th>
+                </tr>
+              </thead>
+              <tbody id="store-pos-history-tbody" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：購物車自動結算與學生扣款 -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-black text-lg text-slate-800">🛒 結算清單</h3>
+            <button onclick="clearPosCart()" class="text-xs font-bold text-rose-600 hover:underline">清空清單</button>
+          </div>
+
+          <!-- 購物車明細 -->
+          <div id="pos-cart-list" class="space-y-2 max-h-64 overflow-y-auto mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 min-h-32">
+            <p class="text-xs text-slate-400 text-center py-6">尚未加入任何貨品</p>
+          </div>
+
+          <!-- 自動結算總金額 -->
+          <div class="p-4 rounded-2xl bg-slate-900 text-white flex justify-between items-center mb-5">
+            <span class="text-sm font-bold">自動結算總金額：</span>
+            <span class="text-2xl font-black text-orange-400"><span id="pos-cart-total">0</span> Coins</span>
+          </div>
+
+          <!-- 選擇結帳學生 -->
+          <div class="space-y-3 mb-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">1. 購買學生班別：</label>
+              <select id="pos-student-class" onchange="populatePosStudentNames()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">2. 購買學生姓名（顯示現有現金餘額）：</label>
+              <select id="pos-student-select" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="checkoutPosCart()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-black text-base shadow-md hover:opacity-95">
+          💳 確認收銀結算並扣款
+        </button>
+      </div>
+    </section>
+
+    <!-- 店長分頁 2：貨品清單（輸入貨品編號、金額、庫存，並可上載 Excel 檔） -->
+    <section id="store-panel-products" class="hidden space-y-6">
+      <!-- 新增單筆貨品 + Excel 批量上載 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 手動輸入貨品表單 -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="font-black text-lg text-slate-800 mb-1">➕ 新增 / 更新本店貨品</h3>
+          <p class="text-xs text-slate-500 mb-4">輸入貨品編號、名稱、金額與庫存（若輸入相同貨品編號將自動覆蓋更新）</p>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">貨品編號 *</label>
+              <input type="text" id="prod-sku-input" placeholder="如：A03" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">貨品名稱 *</label>
+              <input type="text" id="prod-name-input" placeholder="如：彩色螢光筆" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">金額 (Coins) *</label>
+              <input type="number" id="prod-price-input" value="20" min="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">庫存數量 *</label>
+              <input type="number" id="prod-stock-input" value="30" min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button onclick="saveStoreProductManual()" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white font-black text-sm shadow hover:opacity-95">
+              💾 儲存至本店貨品清單
+            </button>
+          </div>
+        </div>
+
+        <!-- Excel 上載專區 -->
+        <div class="bg-blue-50 border border-blue-200 p-6 rounded-2xl flex flex-col justify-between">
+          <div>
+            <h3 class="font-black text-base text-blue-900">📂 上載 Excel 匯入貨品清單</h3>
+            <p class="text-xs text-blue-700 mt-1">Excel 欄位請包含：「貨品編號」、「貨品名稱」、「金額」、「庫存」</p>
+          </div>
+          <div class="mt-4 space-y-2">
+            <button onclick="downloadStoreProductExcelTemplate()" class="w-full py-2 rounded-xl bg-white text-blue-700 border border-blue-300 text-xs font-bold hover:bg-blue-100">
+              ⬇️ 下載貨品 Excel 範本
+            </button>
+            <label class="block w-full text-center py-2.5 rounded-xl bg-blue-600 text-white text-xs font-black cursor-pointer hover:bg-blue-700">
+              ⬆️ 選擇 Excel 檔案上載 (.xlsx)
+              <input type="file" accept=".xlsx,.xls" onchange="handleStoreProductExcelUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本店完整貨品清單表格 -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-black text-lg text-slate-800">📋 本店現有貨品清單總表</h3>
+          <span class="text-xs font-bold text-slate-500">共 <span id="store-prod-count">0</span> 款貨品</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 border-b">
+              <tr>
+                <th class="p-3">貨品編號</th>
+                <th class="p-3">貨品名稱</th>
+                <th class="p-3">售價 (Coins)</th>
+                <th class="p-3">現有庫存</th>
+                <th class="p-3 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="store-products-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 店長分頁 3：核銷線上獎賞券 -->
+    <section id="store-panel-vouchers" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h3 class="font-black text-lg text-slate-800">🎟️ 店舖獎賞券核銷中心</h3>
-          <p class="text-xs text-slate-500">可依班別篩選學生，或直接檢視本店所有待核銷兌換券</p>
+          <h3 class="font-black text-lg text-slate-800">🎟️ 線上獎賞券核銷中心</h3>
+          <p class="text-xs text-slate-500">學生於線上商場兌換後，可於此核銷確認領取</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <select id="store-voucher-class-filter" onchange="renderStoreVouchers()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
@@ -376,46 +546,9 @@
       </div>
       <div id="store-vouchers-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
     </section>
-
-    <!-- 店長分頁 2：本店獎賞產品管理 -->
-    <section id="store-panel-products" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-      <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
-        <div>
-          <h3 class="font-black text-lg text-slate-800">📦 本店上架獎賞產品</h3>
-          <p class="text-xs text-slate-500">店長可為目前所屬店舖新增專屬獎賞禮品、調整價格與補貨庫存</p>
-        </div>
-        <button onclick="promptStoreAddProduct()" class="px-4 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-black shadow hover:bg-orange-600">
-          + 新增本店獎賞產品
-        </button>
-      </div>
-      <div id="store-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- 店長分頁 3：學生消費與營業紀錄 -->
-    <section id="store-panel-sales" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="font-black text-lg text-slate-800">🧾 本店學生消費明細與結餘對帳表</h3>
-        <span class="text-xs font-bold text-teal-700 bg-emerald-50 px-3 py-1 rounded-full">交易筆數：<span id="store-sales-count">0</span> 筆</span>
-      </div>
-      <div class="overflow-x-auto max-h-96">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-100 sticky top-0">
-            <tr>
-              <th class="p-3">兌換時間</th>
-              <th class="p-3">班別</th>
-              <th class="p-3">學生姓名</th>
-              <th class="p-3">兌換產品</th>
-              <th class="p-3">狀態</th>
-              <th class="p-3 text-right">店舖進帳 (Coins)</th>
-            </tr>
-          </thead>
-          <tbody id="store-sales-tbody" class="divide-y"></tbody>
-        </table>
-      </div>
-    </section>
   </main>
 
-  <!-- ==================== 4. 管理員模式（商場管理、編輯名單、儲蓄利率、財政、密碼設定） ==================== -->
+  <!-- ==================== 4. 管理員模式（數據總覽、編輯名單、商場管理與每日/每月營業額統計、儲蓄利率、財政、密碼） ==================== -->
   <main id="view-admin" class="hidden max-w-7xl mx-auto px-4 pt-6">
     <!-- 管理員數字密碼鎖定畫面 -->
     <div id="admin-lock-screen" class="max-w-sm mx-auto bg-white p-7 rounded-3xl shadow-md border border-slate-200 text-center my-6">
@@ -430,8 +563,8 @@
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-1.5">
           <button onclick="switchAdminTab('overview')" id="a-tab-overview" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white">📊 數據總覽</button>
+          <button onclick="switchAdminTab('mall')" id="a-tab-mall" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">🏪 商場管理與營業額</button>
           <button onclick="switchAdminTab('roster')" id="a-tab-roster" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">👥 編輯名單</button>
-          <button onclick="switchAdminTab('mall')" id="a-tab-mall" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">🏪 商場管理</button>
           <button onclick="switchAdminTab('savings')" id="a-tab-savings" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">🏦 儲蓄與利率</button>
           <button onclick="switchAdminTab('finance')" id="a-tab-finance" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">💰 財政紀錄</button>
           <button onclick="switchAdminTab('security')" id="a-tab-security" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700">🔑 密碼設定</button>
@@ -453,16 +586,16 @@
             <p id="stat-total-students" class="text-3xl font-black text-blue-600 mt-1">228</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs font-bold text-slate-500">全校教職員總數</p>
-            <p id="stat-total-teachers" class="text-3xl font-black text-indigo-600 mt-1">76</p>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-bold text-slate-500">全校流通現金總額</p>
             <p id="stat-total-cash" class="text-3xl font-black text-orange-500 mt-1">0</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs font-bold text-slate-500">全校儲蓄總額</p>
-            <p id="stat-total-savings" class="text-3xl font-black text-emerald-600 mt-1">0</p>
+            <p class="text-xs font-bold text-slate-500">商場今日總營業額</p>
+            <p id="stat-mall-today-rev" class="text-3xl font-black text-teal-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">商場本月總營業額</p>
+            <p id="stat-mall-month-rev" class="text-3xl font-black text-emerald-600 mt-1">0</p>
           </div>
         </div>
 
@@ -472,13 +605,80 @@
             <div id="rank-top-earners" class="space-y-2 text-sm"></div>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="font-black text-base text-slate-800 mb-3">🏪 各店舖營業結餘總覽</h3>
+            <h3 class="font-black text-base text-slate-800 mb-3">🏪 各店舖累積總營業額</h3>
             <div id="rank-store-revenues" class="space-y-2 text-sm"></div>
           </div>
         </div>
       </section>
 
-      <!-- 管理員分頁 2：編輯名單 -->
+      <!-- 管理員分頁 2：商場管理與每日/每月營業額統計 -->
+      <section id="admin-panel-mall" class="hidden space-y-6">
+        <!-- 商場每日與每月營業額統計報表 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="font-black text-lg text-slate-900">📈 商場與各店舖每日 / 每月營業額統計</h3>
+              <p class="text-xs text-slate-500">自動彙總「店長收銀機 POS 結算」與「學生線上商場兌換」的 Coins 營業額</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-600">查詢日期：</span>
+                <input type="date" id="admin-rev-date-picker" onchange="renderAdminRevenueStats()" class="text-xs font-black bg-white border border-slate-300 rounded px-2 py-1" />
+              </div>
+              <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-600">查詢月份：</span>
+                <input type="month" id="admin-rev-month-picker" onchange="renderAdminRevenueStats()" class="text-xs font-black bg-white border border-slate-300 rounded px-2 py-1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 整個商場每日與每月總額卡片 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-teal-50 border border-teal-200 flex justify-between items-center">
+              <div>
+                <p class="text-xs font-bold text-teal-700">🏢 整個商場「每日營業額」(<span id="lbl-selected-date">今日</span>)</p>
+                <p class="text-3xl font-black text-slate-900 mt-1"><span id="mall-daily-total">0</span> <span class="text-sm font-bold">Coins</span></p>
+              </div>
+              <span class="text-3xl">📅</span>
+            </div>
+            <div class="p-5 rounded-2xl bg-orange-50 border border-orange-200 flex justify-between items-center">
+              <div>
+                <p class="text-xs font-bold text-orange-600">🏢 整個商場「每月營業額」(<span id="lbl-selected-month">本月</span>)</p>
+                <p class="text-3xl font-black text-slate-900 mt-1"><span id="mall-monthly-total">0</span> <span class="text-sm font-bold">Coins</span></p>
+              </div>
+              <span class="text-3xl">📊</span>
+            </div>
+          </div>
+
+          <!-- 各店舖每日與每月營業額明細表 -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 border-b">
+                <tr>
+                  <th class="p-3">店舖名稱</th>
+                  <th class="p-3 text-right">該店舖每日營業額 (Coins)</th>
+                  <th class="p-3 text-right">該店舖每月營業額 (Coins)</th>
+                  <th class="p-3 text-right">該店舖歷史總營業額 (Coins)</th>
+                </tr>
+              </thead>
+              <tbody id="admin-store-revenue-tbody" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 店舖名稱管理 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200">
+          <h3 class="font-black text-lg text-slate-800 mb-1">🏪 商場店舖名單管理（同步至店長模式）</h3>
+          <p class="text-xs text-slate-500 mb-4">在此新增、更名或刪除店舖名稱，店長模式與學生商場會即時同步</p>
+          <div class="flex flex-wrap gap-2 mb-4 max-w-lg">
+            <input type="text" id="new-store-name-input" placeholder="輸入新店舖名稱（如：視藝精品店）" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="addNewStoreName()" class="px-4 py-2 bg-teal-600 text-white rounded-xl text-xs font-black hover:opacity-95">+ 新增店舖</button>
+          </div>
+          <div id="admin-stores-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 管理員分頁 3：編輯名單 -->
       <section id="admin-panel-roster" class="hidden space-y-6">
         <div class="bg-blue-50 border border-blue-200 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -559,28 +759,7 @@
         </div>
       </section>
 
-      <!-- 管理員分頁 3：商場管理（可編輯店舖名稱與全校獎賞品） -->
-      <section id="admin-panel-mall" class="hidden space-y-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200">
-          <h3 class="font-black text-lg text-slate-800 mb-1">🏪 商場店舖名單管理（同步至店長模式）</h3>
-          <p class="text-xs text-slate-500 mb-4">在此新增、修改或刪除店舖名稱，店長模式與學生商場會即時更新</p>
-          <div class="flex flex-wrap gap-2 mb-4 max-w-lg">
-            <input type="text" id="new-store-name-input" placeholder="輸入新店舖名稱（如：視藝精品店）" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-            <button onclick="addNewStoreName()" class="px-4 py-2 bg-teal-600 text-white rounded-xl text-xs font-black hover:opacity-95">+ 新增店舖</button>
-          </div>
-          <div id="admin-stores-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-black text-lg text-slate-800">🎁 全校獎賞禮品總覽</h3>
-            <button onclick="promptAdminAddStoreItem()" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-black">+ 新增獎賞禮品</button>
-          </div>
-          <div id="admin-store-items-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
-        </div>
-      </section>
-
-      <!-- 管理員分頁 4：儲蓄計劃管理與利率編輯 (從教職員模式轉移至此) -->
+      <!-- 管理員分頁 4：儲蓄計劃管理與利率編輯 -->
       <section id="admin-panel-savings" class="hidden bg-white p-6 rounded-2xl border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
@@ -650,7 +829,7 @@
         </div>
       </section>
 
-      <!-- 管理員分頁 6：系統密碼設定（可編輯管理員與教職員密碼） -->
+      <!-- 管理員分頁 6：系統密碼設定 -->
       <section id="admin-panel-security" class="hidden max-w-xl mx-auto">
         <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
           <div>
@@ -682,17 +861,31 @@
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // ================= 1. 系統核心狀態與預設值 =================
+    // ================= 1. 時間與日期格式化工具（用於每日/每月營業額統計） =================
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getThisMonthStr() {
+      return getTodayDateStr().slice(0, 7);
+    }
+
+    // ================= 2. 系統核心狀態與預設值 =================
     window.appState = {
       activeRole: 'teacher',
       teacherUnlocked: false,
       adminUnlocked: false,
       pinBuffer: { teacher: '', admin: '' },
+      posCart: [], // 店長收銀機購物車暫存
       passwords: {
-        teacher: '123456',    // 預設教職員密碼（可於管理員後台修改）
-        admin: '26082677'     // 預設管理員密碼（可於管理員後台修改）
+        teacher: '123456',
+        admin: '26082677'
       },
-      savingsRate: 5,         // 預設全校儲蓄利率 %（可於管理員後台修改）
+      savingsRate: 5,
       selectedStudentIds: new Set(),
       selectedReasonCategory: '行為表現',
       selectedReasonTag: '禮貌待人',
@@ -711,18 +904,19 @@
       teachers: [],
       students: [],
       storeItems: [
-        { id: 'ITM-1', name: '精緻卡通文具套裝', store: '小食部合作社', price: 30, stock: 50, icon: '✏️' },
-        { id: 'ITM-2', name: '健康小食兌換券', store: '小食部合作社', price: 20, stock: 80, icon: '🍪' },
-        { id: 'ITM-3', name: '圖書館優先借書證', store: '學校圖書館', price: 40, stock: 30, icon: '📚' },
-        { id: 'ITM-4', name: '免做功課一次券', store: '訓導及教務處', price: 100, stock: 15, icon: '🎫' },
-        { id: 'ITM-5', name: '午息體育室借用券', store: '體育組', price: 25, stock: 40, icon: '🏀' }
+        { id: 'ITM-1', sku: 'A01', name: '精緻卡通文具套裝', store: '小食部合作社', price: 30, stock: 50, icon: '✏️' },
+        { id: 'ITM-2', sku: 'A02', name: '健康小食兌換券', store: '小食部合作社', price: 20, stock: 80, icon: '🍪' },
+        { id: 'ITM-3', sku: 'B01', name: '圖書館優先借書證', store: '學校圖書館', price: 40, stock: 30, icon: '📚' },
+        { id: 'ITM-4', sku: 'C01', name: '免做功課一次券', store: '訓導及教務處', price: 100, stock: 15, icon: '🎫' },
+        { id: 'ITM-5', sku: 'D01', name: '午息體育室借用券', store: '體育組', price: 25, stock: 40, icon: '🏀' }
       ],
       vouchers: [],
+      storeSales: [], // 統一營業額流水帳（含 POS 收銀結算 + 線上兌換）
       transactions: [],
       auditLogs: []
     };
 
-    // ================= 2. 內建數字密碼鍵盤（含「確定」鍵） =================
+    // ================= 3. 內建數字密碼鍵盤（含「確定」鍵） =================
     window.renderKeypad = (role) => {
       const container = document.getElementById(`${role}-keypad-container`);
       if (!container) return;
@@ -759,13 +953,9 @@
 
     window.handleKeypadPress = (role, key) => {
       let buf = window.appState.pinBuffer[role] || '';
-      if (key === 'C') {
-        buf = '';
-      } else if (key === '⌫') {
-        buf = buf.slice(0, -1);
-      } else {
-        if (buf.length < 16) buf += key;
-      }
+      if (key === 'C') buf = '';
+      else if (key === '⌫') buf = buf.slice(0, -1);
+      else if (buf.length < 16) buf += key;
       window.appState.pinBuffer[role] = buf;
       renderKeypad(role);
     };
@@ -773,10 +963,8 @@
     window.confirmKeypadPin = (role) => {
       const buf = window.appState.pinBuffer[role] || '';
       const targetPwd = window.appState.passwords[role];
-      if (!buf) {
-        showToast("⚠️ 請先輸入密碼再按確定", "error");
-        return;
-      }
+      if (!buf) return showToast("⚠️ 請先輸入密碼再按確定", "error");
+
       if (buf === targetPwd) {
         window.appState.pinBuffer[role] = '';
         if (role === 'teacher') {
@@ -798,7 +986,6 @@
       }
     };
 
-    // 支援電腦實體鍵盤輸入與 Enter 確定
     document.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       const role = window.appState.activeRole;
@@ -829,7 +1016,7 @@
       showToast("🔒 已鎖定畫面");
     };
 
-    // ================= 3. 初始化才俊學校預設名單 =================
+    // ================= 4. 初始化才俊學校預設名單 =================
     const DEFAULT_TEACHER_NAMES = ['梁飛農', '謝穎琦', '侯慧菁', '梁賢', '張思亮', '吳騰暉', '許健濠', '陸雲龍', '江英傑', '周德儀', '郭嘉玲', '江志華', '馮嘉錤', '李念恩', '張曉敏', '林穎汶', '陳均絡', '葉愷瑩', '雷頴詩', '何永健', '張樂雯', '方崇一', '彭詠瑜', '張佩珊', '梁廣英', '羅銘婷', '伍家麗', '梁慧明', '黃鳳微', '張沅雯', '甄美華', '陳家敏', '李麗儀', '陳嘉純', '徐鎮鴻', '蔡家裕', '蘇沛宜', '林曉晴', '李麗珊', '李思朗', '葉昫澄', '李誌妍', '鍾㚸圻', '陳俊中', '郭子涵', '梁培基', '郭軒男', '黃嘉恩', '雷樂兒', 'Jonny Brown', '黃尔曼', '蘇子康', '黃曉晴', '王文超', '李穎瑤', '周珈楠', '張詠瑤', '招綺妮', '陳芳婷', '張國豪', '歐陽嘉嘉', '麥惠兒', '洪鍵聰', '姚博文', '白耀威', '朱愷文', '林俊銘', '鄭嘉熙', '陳安嫻', '林智鵬', '許敬洛', '黃文英', '池詠琳', '韋日輝', '關曉暉', '嚴明德'];
     const RAW_STUDENTS_BY_CLASS = {
       'P.1A': ['何楹熙','陳震鏘','陳霆鏗','劉焯燁','劉柏然','盧景朗','雷鎧謙','伍樂恩','葉鎧銓','鍾景陶'],
@@ -866,7 +1053,13 @@
       });
     }
 
-    // ================= 4. Firebase 配置與並發安全交易引擎 =================
+    // 初始化管理員營業額日期與月份查詢預設值為今天與本月
+    const datePicker = document.getElementById('admin-rev-date-picker');
+    const monthPicker = document.getElementById('admin-rev-month-picker');
+    if (datePicker) datePicker.value = getTodayDateStr();
+    if (monthPicker) monthPicker.value = getThisMonthStr();
+
+    // ================= 5. Firebase 配置與並發安全交易引擎 =================
     const firebaseConfig = {
       apiKey: "AIzaSyCN3twRAov7_ovEEiB6LVdVF3Z0oqBZp68",
       authDomain: "cjcoinsmembership.firebaseapp.com",
@@ -896,7 +1089,6 @@
       }
     }
 
-    // 常規整份狀態儲存（用於管理員結構調整）
     async function syncToCloud() {
       try {
         const payload = {
@@ -911,6 +1103,7 @@
           students: window.appState.students,
           storeItems: window.appState.storeItems,
           vouchers: window.appState.vouchers,
+          storeSales: window.appState.storeSales,
           transactions: window.appState.transactions,
           auditLogs: window.appState.auditLogs,
           updatedAt: new Date().toISOString()
@@ -923,7 +1116,6 @@
       }
     }
 
-    // 多人並發安全交易寫入（確保多名教職員同時發幣不會互相覆蓋餘額）
     async function safeConcurrentUpdate(mutatorFn) {
       try {
         await runTransaction(db, async (transaction) => {
@@ -940,18 +1132,16 @@
             students: window.appState.students,
             storeItems: window.appState.storeItems,
             vouchers: window.appState.vouchers,
+            storeSales: window.appState.storeSales,
             transactions: window.appState.transactions,
             auditLogs: window.appState.auditLogs
           };
 
-          // 在最新的雲端資料上執行變更
           mutatorFn(cloudData);
           cloudData.updatedAt = new Date().toISOString();
           transaction.set(STATE_DOC_REF, cloudData, { merge: true });
         });
       } catch (err) {
-        console.warn("雲端交易衝突重試或離線本機更新:", err);
-        // 若尚未初始化雲端文件，則執行本地變更並呼叫 syncToCloud
         mutatorFn(window.appState);
         await syncToCloud();
       }
@@ -976,8 +1166,15 @@
             if (data.stores) window.appState.stores = data.stores;
             if (data.teachers) window.appState.teachers = data.teachers;
             if (data.students) window.appState.students = data.students;
-            if (data.storeItems) window.appState.storeItems = data.storeItems;
+            if (data.storeItems) {
+              // 確保舊資料也有 sku 編號
+              window.appState.storeItems = data.storeItems.map((it, idx) => ({
+                ...it,
+                sku: it.sku || `SKU${String(idx + 1).padStart(2, '0')}`
+              }));
+            }
             if (data.vouchers) window.appState.vouchers = data.vouchers;
+            if (data.storeSales) window.appState.storeSales = data.storeSales;
             if (data.transactions) window.appState.transactions = data.transactions;
             if (data.auditLogs) window.appState.auditLogs = data.auditLogs;
             refreshAllUI();
@@ -997,7 +1194,7 @@
 
     window.seedDataToFirebase = async () => {
       await syncToCloud();
-      showToast("✅ 已將全校預設名單與店舖同步至 Firebase！");
+      showToast("✅ 已將全校預設名單與貨品同步至 Firebase！");
     };
 
     window.showToast = (msg, type = 'success') => {
@@ -1030,10 +1227,13 @@
       });
       if (role === 'teacher' && !window.appState.teacherUnlocked) renderKeypad('teacher');
       if (role === 'admin' && !window.appState.adminUnlocked) renderKeypad('admin');
+      if (role === 'store') {
+        if (!document.getElementById('pos-student-select')?.value) populatePosStudentNames();
+      }
       refreshAllUI();
     };
 
-    // ================= 5. 教職員模式邏輯（多名教職員同步發放獎勵） =================
+    // ================= 6. 教職員模式邏輯 =================
     window.renderTeacherStudentList = () => {
       const clsFilter = document.getElementById('teacher-class-filter')?.value || 'ALL';
       const grid = document.getElementById('teacher-student-grid');
@@ -1118,7 +1318,6 @@
       const targetIds = Array.from(window.appState.selectedStudentIds);
       const nowStr = new Date().toLocaleString('zh-HK');
 
-      // 使用並發安全交易鎖定，確保多位老師同時按發幣不會互相覆蓋
       await safeConcurrentUpdate((data) => {
         if (!data.students) data.students = window.appState.students;
         if (!data.transactions) data.transactions = [];
@@ -1146,7 +1345,7 @@
       showToast(`🎉 [${teacherName}] 已成功發放 +${amt} CJ Coins 給 ${targetIds.length} 位學生！`);
     };
 
-    // ================= 6. 學生檢視模式邏輯 =================
+    // ================= 7. 學生檢視模式邏輯 =================
     window.populateStudentViewNames = () => {
       const cls = document.getElementById('student-view-class')?.value || window.appState.classes[0];
       const nameSel = document.getElementById('student-view-name');
@@ -1180,10 +1379,10 @@
             <div class="p-4 rounded-2xl border border-slate-200 flex flex-col justify-between bg-slate-50">
               <div>
                 <div class="flex justify-between items-center mb-2">
-                  <span class="text-3xl">${item.icon || '🎁'}</span>
+                  <span class="text-xs font-black px-2 py-0.5 rounded bg-slate-200 text-slate-700">${item.sku || 'ITEM'}</span>
                   <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">庫存: ${item.stock}</span>
                 </div>
-                <h4 class="font-black text-slate-800">${item.name}</h4>
+                <h4 class="font-black text-slate-800">${item.icon || '🎁'} ${item.name}</h4>
                 <p class="text-xs font-bold text-teal-700 mt-0.5">🏪 ${item.store}</p>
               </div>
               <div class="mt-4 pt-3 border-t flex items-center justify-between">
@@ -1259,6 +1458,9 @@
       if (!stu || !item || stu.coins < item.price || item.stock <= 0) return;
 
       const nowStr = new Date().toLocaleString('zh-HK');
+      const todayStr = getTodayDateStr();
+      const monthStr = getThisMonthStr();
+
       await safeConcurrentUpdate((data) => {
         const sObj = data.students.find(s => s.id === stuId);
         const iObj = data.storeItems.find(i => i.id === itemId);
@@ -1267,7 +1469,7 @@
         sObj.coins -= iObj.price;
         iObj.stock -= 1;
         if (!data.vouchers) data.vouchers = [];
-        if (!data.transactions) data.transactions = [];
+        if (!data.storeSales) data.storeSales = [];
 
         data.vouchers.unshift({
           id: `VCH-${Date.now()}`,
@@ -1283,15 +1485,18 @@
           redeemedAt: nowStr
         });
 
-        data.transactions.unshift({
-          id: `TX-${Date.now()}`,
-          type: 'redeem',
+        // 同步寫入營業額流水帳
+        data.storeSales.unshift({
+          id: `SALE-${Date.now()}`,
+          channel: '線上兌換',
           store: iObj.store,
           studentId: sObj.id,
           studentName: sObj.name,
           className: sObj.className,
-          itemName: iObj.name,
+          summary: `${iObj.name} x1`,
           amount: iObj.price,
+          dateStr: todayStr,
+          monthStr: monthStr,
           time: nowStr
         });
       });
@@ -1300,9 +1505,14 @@
       showToast(`🎁 兌換成功！請前往「${item.store}」向店長出示獎賞券！`);
     };
 
-    // ================= 7. 店長模式邏輯 (Store Manager) =================
+    // ================= 8. 店長模式邏輯（收銀系統 POS、貨品清單 + Excel 上載、核銷獎賞券） =================
+    window.onStoreSelectionChanged = () => {
+      window.appState.posCart = [];
+      renderStoreManagerView();
+    };
+
     window.switchStoreTab = (tab) => {
-      ['vouchers', 'products', 'sales'].forEach(t => {
+      ['pos', 'products', 'vouchers'].forEach(t => {
         const panel = document.getElementById(`store-panel-${t}`);
         const btn = document.getElementById(`s-tab-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== tab);
@@ -1319,17 +1529,355 @@
       const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
       if (!currentStore) return;
 
-      // 計算本店舖累積營收結餘（來自該店舖的所有兌換券金額總和）
-      const storeVouchers = window.appState.vouchers.filter(v => v.store === currentStore);
-      const totalRevenue = storeVouchers.reduce((sum, v) => sum + (v.price || 0), 0);
-      const revEl = document.getElementById('store-revenue-balance');
-      if (revEl) revEl.innerText = totalRevenue;
+      const todayStr = getTodayDateStr();
+      const salesList = getNormalizedSalesList().filter(s => s.store === currentStore);
+      const totalRev = salesList.reduce((sum, s) => sum + (s.amount || 0), 0);
+      const todayRev = salesList.filter(s => s.dateStr === todayStr).reduce((sum, s) => sum + (s.amount || 0), 0);
 
+      const revEl = document.getElementById('store-revenue-balance');
+      const todayEl = document.getElementById('store-today-revenue');
+      if (revEl) revEl.innerText = totalRev;
+      if (todayEl) todayEl.innerText = todayRev;
+
+      renderStorePosSection();
+      renderStoreProductsTable();
       renderStoreVouchers();
-      renderStoreProducts();
-      renderStoreSalesTable();
     };
 
+    // --- 8A. 收銀系統 (POS) ---
+    window.populatePosStudentNames = () => {
+      const cls = document.getElementById('pos-student-class')?.value || window.appState.classes[0];
+      const sel = document.getElementById('pos-student-select');
+      if (!sel) return;
+      const list = window.appState.students.filter(s => s.className === cls);
+      sel.innerHTML = list.map(s => `<option value="${s.id}">${s.name} (餘額: ${s.coins} Coins)</option>`).join('');
+    };
+
+    window.fillPosSku = (sku) => {
+      const input = document.getElementById('pos-sku-input');
+      if (input) input.value = sku;
+    };
+
+    window.addPosItemToCart = () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const skuRaw = document.getElementById('pos-sku-input')?.value.trim().toUpperCase();
+      const qty = parseInt(document.getElementById('pos-qty-input')?.value || '1', 10);
+
+      if (!skuRaw) return showToast("⚠️ 請輸入貨品編號！", "error");
+      if (isNaN(qty) || qty <= 0) return showToast("⚠️ 請輸入有效購買數量！", "error");
+
+      const item = window.appState.storeItems.find(
+        i => i.store === currentStore && (i.sku || '').toUpperCase() === skuRaw
+      );
+      if (!item) {
+        return showToast(`❌ 本店找不到編號為「${skuRaw}」的貨品！`, "error");
+      }
+
+      const existing = window.appState.posCart.find(c => c.itemId === item.id);
+      const totalWanted = (existing ? existing.qty : 0) + qty;
+      if (totalWanted > item.stock) {
+        return showToast(`⚠️ 庫存不足！「${item.name}」目前僅剩 ${item.stock} 件`, "error");
+      }
+
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        window.appState.posCart.push({
+          itemId: item.id,
+          sku: item.sku,
+          name: item.name,
+          price: item.price,
+          qty
+        });
+      }
+
+      document.getElementById('pos-sku-input').value = '';
+      document.getElementById('pos-qty-input').value = '1';
+      renderStorePosSection();
+      showToast(`✅ 已加入：${item.name} x${qty}`);
+    };
+
+    window.removePosCartItem = (itemId) => {
+      window.appState.posCart = window.appState.posCart.filter(c => c.itemId !== itemId);
+      renderStorePosSection();
+    };
+
+    window.clearPosCart = () => {
+      window.appState.posCart = [];
+      renderStorePosSection();
+    };
+
+    window.renderStorePosSection = () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+
+      // 快速點選本店貨品捷徑
+      const quickBox = document.getElementById('pos-quick-items');
+      if (quickBox) {
+        const items = window.appState.storeItems.filter(i => i.store === currentStore);
+        quickBox.innerHTML = items.length ? items.map(it => `
+          <button type="button" onclick="fillPosSku('${it.sku}')" class="text-left p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-300 transition">
+            <div class="flex justify-between text-xs font-black text-teal-700">
+              <span>${it.sku}</span>
+              <span>${it.price} Coins</span>
+            </div>
+            <p class="text-xs font-bold text-slate-800 truncate mt-0.5">${it.name}</p>
+            <p class="text-xs text-slate-400">庫存: ${it.stock}</p>
+          </button>
+        `).join('') : '<p class="text-xs text-slate-400 col-span-full">本店尚未建立貨品，請先至「貨品清單」新增。</p>';
+      }
+
+      // 購物車明細與自動結算總金額
+      const cartBox = document.getElementById('pos-cart-list');
+      const totalEl = document.getElementById('pos-cart-total');
+      let grandTotal = 0;
+      if (cartBox) {
+        if (window.appState.posCart.length === 0) {
+          cartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">尚未加入任何貨品</p>`;
+        } else {
+          cartBox.innerHTML = window.appState.posCart.map(c => {
+            const sub = c.price * c.qty;
+            grandTotal += sub;
+            return `
+              <div class="flex justify-between items-center bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                <div>
+                  <span class="font-black text-teal-700">[${c.sku}]</span>
+                  <span class="font-bold text-slate-800">${c.name}</span>
+                  <p class="text-slate-500 mt-0.5">${c.price} Coins × ${c.qty} 件</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-black text-orange-600 text-sm">${sub}</span>
+                  <button onclick="removePosCartItem('${c.itemId}')" class="text-rose-500 font-bold px-1.5">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      if (totalEl) totalEl.innerText = grandTotal;
+
+      // 本店收銀交易紀錄
+      const histBody = document.getElementById('store-pos-history-tbody');
+      if (histBody) {
+        const sales = getNormalizedSalesList().filter(s => s.store === currentStore).slice(0, 15);
+        histBody.innerHTML = sales.map(s => `
+          <tr>
+            <td class="p-2.5 text-xs text-slate-500">${s.time}</td>
+            <td class="p-2.5 font-bold">${s.className} ${s.studentName}</td>
+            <td class="p-2.5 text-xs">${s.summary} <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${s.channel || 'POS收銀'}</span></td>
+            <td class="p-2.5 text-right font-black text-emerald-600">+${s.amount}</td>
+          </tr>
+        `).join('');
+      }
+    };
+
+    window.checkoutPosCart = async () => {
+      if (window.appState.posCart.length === 0) return showToast("⚠️ 結算清單是空的！", "error");
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const stuId = document.getElementById('pos-student-select')?.value;
+      const stu = window.appState.students.find(s => s.id === stuId);
+      if (!stu) return showToast("⚠️ 請先選擇結帳學生！", "error");
+
+      const totalAmount = window.appState.posCart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      if (stu.coins < totalAmount) {
+        return showToast(`❌ ${stu.name} 的現金餘額不足（現有 ${stu.coins} Coins，需 ${totalAmount} Coins）！`, "error");
+      }
+
+      const cartSnapshot = JSON.parse(JSON.stringify(window.appState.posCart));
+      const summaryText = cartSnapshot.map(c => `${c.name}(${c.sku})×${c.qty}`).join('、');
+      const nowStr = new Date().toLocaleString('zh-HK');
+      const todayStr = getTodayDateStr();
+      const monthStr = getThisMonthStr();
+
+      let success = true;
+      await safeConcurrentUpdate((data) => {
+        const targetStu = (data.students || []).find(s => s.id === stuId);
+        if (!targetStu || targetStu.coins < totalAmount) {
+          success = false;
+          return;
+        }
+        // 扣除學生現金 Coins
+        targetStu.coins -= totalAmount;
+
+        // 扣減各貨品庫存
+        cartSnapshot.forEach(c => {
+          const prod = (data.storeItems || []).find(p => p.id === c.itemId);
+          if (prod) prod.stock = Math.max(0, (prod.stock || 0) - c.qty);
+        });
+
+        // 寫入營業額流水帳
+        if (!data.storeSales) data.storeSales = [];
+        data.storeSales.unshift({
+          id: `POS-${Date.now()}`,
+          channel: 'POS收銀',
+          store: currentStore,
+          studentId: targetStu.id,
+          studentName: targetStu.name,
+          className: targetStu.className,
+          summary: summaryText,
+          amount: totalAmount,
+          dateStr: todayStr,
+          monthStr: monthStr,
+          time: nowStr
+        });
+      });
+
+      if (!success) return showToast("❌ 結帳失敗，學生餘額已變動不足支付", "error");
+
+      window.appState.posCart = [];
+      refreshAllUI();
+      populatePosStudentNames();
+      showToast(`💳 收銀結算完成！已從 ${stu.name} 扣除 ${totalAmount} Coins！`);
+    };
+
+    // --- 8B. 貨品清單（手動新增/更新 + 上載 Excel 檔） ---
+    window.saveStoreProductManual = async () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const sku = document.getElementById('prod-sku-input')?.value.trim().toUpperCase();
+      const name = document.getElementById('prod-name-input')?.value.trim();
+      const price = parseInt(document.getElementById('prod-price-input')?.value || '0', 10);
+      const stock = parseInt(document.getElementById('prod-stock-input')?.value || '0', 10);
+
+      if (!sku || !name) return showToast("⚠️ 請填寫「貨品編號」與「貨品名稱」！", "error");
+      if (isNaN(price) || price <= 0) return showToast("⚠️ 請輸入有效金額！", "error");
+
+      await safeConcurrentUpdate((data) => {
+        if (!data.storeItems) data.storeItems = [];
+        const existing = data.storeItems.find(i => i.store === currentStore && (i.sku || '').toUpperCase() === sku);
+        if (existing) {
+          existing.name = name;
+          existing.price = price;
+          existing.stock = isNaN(stock) ? 0 : stock;
+        } else {
+          data.storeItems.push({
+            id: `ITM-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            sku,
+            name,
+            store: currentStore,
+            price,
+            stock: isNaN(stock) ? 0 : stock,
+            icon: '🎁'
+          });
+        }
+      });
+
+      document.getElementById('prod-sku-input').value = '';
+      document.getElementById('prod-name-input').value = '';
+      refreshAllUI();
+      showToast(`✅ 已儲存貨品 [${sku}] ${name}！`);
+    };
+
+    window.renderStoreProductsTable = () => {
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+      const tbody = document.getElementById('store-products-tbody');
+      const countEl = document.getElementById('store-prod-count');
+      if (!tbody) return;
+
+      const items = window.appState.storeItems.filter(i => i.store === currentStore);
+      if (countEl) countEl.innerText = items.length;
+
+      tbody.innerHTML = items.length ? items.map(it => `
+        <tr>
+          <td class="p-3 font-black text-teal-700">${it.sku || '-'}</td>
+          <td class="p-3 font-bold">${it.name}</td>
+          <td class="p-3 font-black text-orange-600">${it.price} Coins</td>
+          <td class="p-3 font-bold">${it.stock}</td>
+          <td class="p-3 text-right space-x-2">
+            <button onclick="storeEditProductQuick('${it.id}')" class="text-blue-600 text-xs font-bold">修改金額/庫存</button>
+            <button onclick="storeDeleteProduct('${it.id}')" class="text-rose-600 text-xs font-bold">刪除</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">本店尚未建立任何貨品，請上方手動新增或上載 Excel 檔。</td></tr>`;
+    };
+
+    window.storeEditProductQuick = async (itemId) => {
+      const item = window.appState.storeItems.find(i => i.id === itemId);
+      if (!item) return;
+      const newPrice = prompt(`修改 [${item.sku}] ${item.name} 的金額 (Coins)：`, item.price);
+      const newStock = prompt(`修改 [${item.sku}] ${item.name} 的庫存數量：`, item.stock);
+      await safeConcurrentUpdate((data) => {
+        const target = (data.storeItems || []).find(i => i.id === itemId);
+        if (target) {
+          if (newPrice !== null && !isNaN(parseInt(newPrice, 10))) target.price = parseInt(newPrice, 10);
+          if (newStock !== null && !isNaN(parseInt(newStock, 10))) target.stock = parseInt(newStock, 10);
+        }
+      });
+      refreshAllUI();
+      showToast("✅ 已更新貨品資訊");
+    };
+
+    window.storeDeleteProduct = async (itemId) => {
+      if (!confirm("確定要刪除此貨品嗎？")) return;
+      await safeConcurrentUpdate((data) => {
+        data.storeItems = (data.storeItems || []).filter(i => i.id !== itemId);
+      });
+      refreshAllUI();
+      showToast("🗑️ 已刪除貨品");
+    };
+
+    window.downloadStoreProductExcelTemplate = () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { '貨品編號': 'P01', '貨品名稱': '精美筆記簿', '金額': 25, '庫存': 40 },
+        { '貨品編號': 'P02', '貨品名稱': '環保餐具套裝', '金額': 50, '庫存': 20 }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "店舖貨品清單範本");
+      XLSX.writeFile(wb, "CJ_Coins_店舖貨品清單範本.xlsx");
+    };
+
+    window.handleStoreProductExcelUpload = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
+
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+        let count = 0;
+
+        await safeConcurrentUpdate((cloudData) => {
+          if (!cloudData.storeItems) cloudData.storeItems = [];
+          rows.forEach((row, idx) => {
+            const skuRaw = row['貨品編號'] || row['編號'] || row['SKU'];
+            const nameRaw = row['貨品名稱'] || row['名稱'] || row['Name'] || skuRaw;
+            const priceVal = parseInt(row['金額'] || row['價格'] || row['Price'] || '10', 10);
+            const stockVal = parseInt(row['庫存'] || row['數量'] || row['Stock'] || '10', 10);
+
+            if (skuRaw) {
+              const sku = String(skuRaw).trim().toUpperCase();
+              const existing = cloudData.storeItems.find(
+                it => it.store === currentStore && (it.sku || '').toUpperCase() === sku
+              );
+              if (existing) {
+                existing.name = String(nameRaw).trim();
+                existing.price = isNaN(priceVal) ? existing.price : priceVal;
+                existing.stock = isNaN(stockVal) ? existing.stock : stockVal;
+              } else {
+                cloudData.storeItems.push({
+                  id: `ITM-XL-${Date.now()}-${idx}`,
+                  sku,
+                  name: String(nameRaw).trim(),
+                  store: currentStore,
+                  price: isNaN(priceVal) ? 10 : priceVal,
+                  stock: isNaN(stockVal) ? 10 : stockVal,
+                  icon: '🎁'
+                });
+              }
+              count++;
+            }
+          });
+        });
+
+        e.target.value = '';
+        refreshAllUI();
+        showToast(`📥 已成功為「${currentStore}」匯入/更新 ${count} 款貨品！`);
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    // --- 8C. 核銷線上獎賞券 ---
     window.renderStoreVouchers = () => {
       const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
       const clsFilter = document.getElementById('store-voucher-class-filter')?.value || 'ALL';
@@ -1360,7 +1908,7 @@
           <h4 class="font-black text-base text-slate-900 mt-2">${v.icon || '🎟️'} ${v.itemName}</h4>
           <p class="text-xs text-slate-500 mt-1">價值：${v.price} Coins | 兌換於：${v.redeemedAt}</p>
           ${!v.used
-            ? `<button onclick="storeVerifyVoucher('${v.id}')" class="mt-3 w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-black hover:opacity-95">✅ 店長確認核銷（標記已領取）</button>`
+            ? `<button onclick="storeVerifyVoucher('${v.id}')" class="mt-3 w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-black hover:opacity-95">✅ 店長確認核銷</button>`
             : `<p class="mt-3 text-xs font-bold text-emerald-700">核銷時間：${v.usedAt || ''}</p>`
           }
         </div>
@@ -1380,111 +1928,81 @@
       showToast("✅ 店長已成功核銷該獎賞券！");
     };
 
-    window.renderStoreProducts = () => {
-      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
-      const grid = document.getElementById('store-products-grid');
-      if (!grid) return;
+    // ================= 9. 營業額統計彙總引擎（相容 POS 收銀與線上兌換） =================
+    function getNormalizedSalesList() {
+      // 優先讀取 storeSales；若舊系統尚有未寫入 storeSales 的 vouchers 則自動補齊相容
+      const sales = [...(window.appState.storeSales || [])];
+      const todayStr = getTodayDateStr();
+      const monthStr = getThisMonthStr();
 
-      const items = window.appState.storeItems.filter(i => i.store === currentStore);
-      if (items.length === 0) {
-        grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6 text-center">「${currentStore}」尚未上架任何獎賞產品，請點擊右上角新增。</p>`;
-        return;
-      }
-
-      grid.innerHTML = items.map(item => `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-3xl">${item.icon || '🎁'}</span>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">庫存：${item.stock}</span>
-            </div>
-            <h4 class="font-black text-slate-800">${item.name}</h4>
-            <p class="text-sm font-black text-orange-600 mt-1">${item.price} CJ Coins</p>
-          </div>
-          <div class="mt-4 pt-3 border-t flex gap-2">
-            <button onclick="storeRestockProduct('${item.id}')" class="flex-1 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">+ 補貨/改價</button>
-            <button onclick="storeDeleteProduct('${item.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">下架</button>
-          </div>
-        </div>
-      `).join('');
-    };
-
-    window.promptStoreAddProduct = async () => {
-      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
-      const name = prompt(`為「${currentStore}」新增獎賞產品名稱：`);
-      if (!name || !name.trim()) return;
-      const price = parseInt(prompt("所需 CJ Coins 價格：", "30") || "30", 10);
-      const stock = parseInt(prompt("初始庫存數量：", "20") || "20", 10);
-
-      await safeConcurrentUpdate((data) => {
-        if (!data.storeItems) data.storeItems = [];
-        data.storeItems.push({
-          id: `ITM-${Date.now()}`,
-          name: name.trim(),
-          store: currentStore,
-          price: isNaN(price) ? 30 : price,
-          stock: isNaN(stock) ? 20 : stock,
-          icon: '🎁'
+      if (sales.length === 0 && window.appState.vouchers.length > 0) {
+        window.appState.vouchers.forEach(v => {
+          sales.push({
+            id: v.id,
+            channel: '線上兌換',
+            store: v.store,
+            studentName: v.studentName,
+            className: v.className,
+            summary: v.itemName,
+            amount: v.price || 0,
+            dateStr: v.dateStr || todayStr,
+            monthStr: v.monthStr || monthStr,
+            time: v.redeemedAt
+          });
         });
-      });
+      }
+      return sales;
+    }
 
-      refreshAllUI();
-      showToast(`🎁 已於「${currentStore}」上架新產品：${name.trim()}`);
+    window.renderAdminRevenueStats = () => {
+      const selectedDate = document.getElementById('admin-rev-date-picker')?.value || getTodayDateStr();
+      const selectedMonth = document.getElementById('admin-rev-month-picker')?.value || getThisMonthStr();
+
+      const lblD = document.getElementById('lbl-selected-date');
+      const lblM = document.getElementById('lbl-selected-month');
+      if (lblD) lblD.innerText = selectedDate;
+      if (lblM) lblM.innerText = selectedMonth;
+
+      const allSales = getNormalizedSalesList();
+      const mallDailyTotal = allSales.filter(s => s.dateStr === selectedDate).reduce((sum, s) => sum + (s.amount || 0), 0);
+      const mallMonthlyTotal = allSales.filter(s => s.monthStr === selectedMonth).reduce((sum, s) => sum + (s.amount || 0), 0);
+
+      const dEl = document.getElementById('mall-daily-total');
+      const mEl = document.getElementById('mall-monthly-total');
+      if (dEl) dEl.innerText = mallDailyTotal;
+      if (mEl) mEl.innerText = mallMonthlyTotal;
+
+      // 數據總覽卡片同步更新今日與本月總營業額
+      const todayStr = getTodayDateStr();
+      const thisMonthStr = getThisMonthStr();
+      const statToday = document.getElementById('stat-mall-today-rev');
+      const statMonth = document.getElementById('stat-mall-month-rev');
+      if (statToday) statToday.innerText = allSales.filter(s => s.dateStr === todayStr).reduce((sum, s) => sum + (s.amount || 0), 0);
+      if (statMonth) statMonth.innerText = allSales.filter(s => s.monthStr === thisMonthStr).reduce((sum, s) => sum + (s.amount || 0), 0);
+
+      // 各店舖每日、每月與歷史總營業額明細表
+      const tbody = document.getElementById('admin-store-revenue-tbody');
+      if (tbody) {
+        tbody.innerHTML = window.appState.stores.map(st => {
+          const stSales = allSales.filter(s => s.store === st);
+          const daily = stSales.filter(s => s.dateStr === selectedDate).reduce((sum, s) => sum + (s.amount || 0), 0);
+          const monthly = stSales.filter(s => s.monthStr === selectedMonth).reduce((sum, s) => sum + (s.amount || 0), 0);
+          const total = stSales.reduce((sum, s) => sum + (s.amount || 0), 0);
+          return `
+            <tr>
+              <td class="p-3 font-black text-slate-800">🏪 ${st}</td>
+              <td class="p-3 text-right font-black text-teal-700">${daily}</td>
+              <td class="p-3 text-right font-black text-orange-600">${monthly}</td>
+              <td class="p-3 text-right font-bold text-slate-600">${total}</td>
+            </tr>
+          `;
+        }).join('');
+      }
     };
 
-    window.storeRestockProduct = async (itemId) => {
-      const item = window.appState.storeItems.find(i => i.id === itemId);
-      if (!item) return;
-      const newStock = prompt(`更新「${item.name}」的庫存數量：`, item.stock);
-      const newPrice = prompt(`更新「${item.name}」的 Coins 價格：`, item.price);
-      await safeConcurrentUpdate((data) => {
-        const target = (data.storeItems || []).find(i => i.id === itemId);
-        if (target) {
-          if (newStock !== null && !isNaN(parseInt(newStock, 10))) target.stock = parseInt(newStock, 10);
-          if (newPrice !== null && !isNaN(parseInt(newPrice, 10))) target.price = parseInt(newPrice, 10);
-        }
-      });
-      refreshAllUI();
-      showToast("✅ 已更新產品價格與庫存");
-    };
-
-    window.storeDeleteProduct = async (itemId) => {
-      if (!confirm("確定要下架此獎賞產品嗎？")) return;
-      await safeConcurrentUpdate((data) => {
-        data.storeItems = (data.storeItems || []).filter(i => i.id !== itemId);
-      });
-      refreshAllUI();
-      showToast("🗑️ 已下架產品");
-    };
-
-    window.renderStoreSalesTable = () => {
-      const currentStore = document.getElementById('store-manager-select')?.value || window.appState.stores[0];
-      const tbody = document.getElementById('store-sales-tbody');
-      const countEl = document.getElementById('store-sales-count');
-      if (!tbody) return;
-
-      const list = window.appState.vouchers.filter(v => v.store === currentStore);
-      if (countEl) countEl.innerText = list.length;
-
-      tbody.innerHTML = list.map(v => `
-        <tr>
-          <td class="p-3 text-xs text-slate-500">${v.redeemedAt}</td>
-          <td class="p-3 font-bold">${v.className || '-'}</td>
-          <td class="p-3 font-bold">${v.studentName}</td>
-          <td class="p-3">${v.itemName}</td>
-          <td class="p-3">
-            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${v.used ? 'bg-slate-200 text-slate-600' : 'bg-orange-100 text-orange-600'}">
-              ${v.used ? '已核銷' : '待領取'}
-            </span>
-          </td>
-          <td class="p-3 text-right font-black text-emerald-600">+${v.price}</td>
-        </tr>
-      `).join('');
-    };
-
-    // ================= 8. 管理員模式邏輯 =================
+    // ================= 10. 管理員模式其餘分頁邏輯 =================
     window.switchAdminTab = (tab) => {
-      ['overview', 'roster', 'mall', 'savings', 'finance', 'security'].forEach(t => {
+      ['overview', 'mall', 'roster', 'savings', 'finance', 'security'].forEach(t => {
         const panel = document.getElementById(`admin-panel-${t}`);
         const btn = document.getElementById(`a-tab-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== tab);
@@ -1497,7 +2015,6 @@
       refreshAllUI();
     };
 
-    // 管理員：編輯名單與組織
     window.addEntityItem = async (key, inputId) => {
       const input = document.getElementById(inputId);
       const val = input?.value.trim();
@@ -1568,7 +2085,6 @@
       await syncToCloud();
     };
 
-    // 管理員：商場管理（編輯店舖名稱與商品）
     window.addNewStoreName = async () => {
       const input = document.getElementById('new-store-name-input');
       const val = input?.value.trim();
@@ -1586,9 +2102,9 @@
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
       const trimmed = newName.trim();
       window.appState.stores = window.appState.stores.map(s => s === oldName ? trimmed : s);
-      // 同步更新該店舖下的商品與兌換券歸屬
       window.appState.storeItems.forEach(i => { if (i.store === oldName) i.store = trimmed; });
       window.appState.vouchers.forEach(v => { if (v.store === oldName) v.store = trimmed; });
+      window.appState.storeSales.forEach(s => { if (s.store === oldName) s.store = trimmed; });
       refreshAllUI();
       await syncToCloud();
       showToast(`✅ 已將店舖更名為「${trimmed}」`);
@@ -1603,27 +2119,6 @@
       showToast(`🗑️ 已移除店舖「${storeName}」`);
     };
 
-    window.promptAdminAddStoreItem = async () => {
-      const store = prompt(`所屬店舖名稱（現有：${window.appState.stores.join('、')}）：`, window.appState.stores[0]);
-      if (!store) return;
-      const name = prompt("禮品名稱：");
-      if (!name) return;
-      const price = parseInt(prompt("所需 Coins 價格：", "30") || "30", 10);
-      const stock = parseInt(prompt("初始庫存數量：", "20") || "20", 10);
-      window.appState.storeItems.push({
-        id: `ITM-${Date.now()}`,
-        name: name.trim(),
-        store: store.trim(),
-        price,
-        stock,
-        icon: '🎁'
-      });
-      refreshAllUI();
-      await syncToCloud();
-      showToast(`🎁 已上架新禮品：${name}`);
-    };
-
-    // 管理員：儲蓄計劃管理與利率編輯
     window.saveGlobalSavingsRate = async () => {
       const val = parseFloat(document.getElementById('admin-savings-rate-input')?.value || '5');
       if (isNaN(val) || val < 0) return showToast("請輸入有效利率數字", "error");
@@ -1671,7 +2166,6 @@
       showToast(`💰 管理員已為 ${cls} 班派發共 ${totalPaid} Coins 儲蓄利息！`);
     };
 
-    // 管理員：財政（CJ Coins 存取記錄）
     window.promptAddAuditCategory = async () => {
       const cat = prompt("請輸入新的入帳部門類別名稱：");
       if (cat && cat.trim()) {
@@ -1711,7 +2205,6 @@
       showToast(`✅ 已登記「${cat} - ${target}」入帳 ${amount} Coins！`);
     };
 
-    // 管理員：密碼設定
     window.saveRolePasswords = async () => {
       const tPwd = document.getElementById('setting-teacher-pwd')?.value.trim();
       const aPwd = document.getElementById('setting-admin-pwd')?.value.trim();
@@ -1724,7 +2217,6 @@
       showToast("🔐 教職員與管理員密碼已成功更新並同步至雲端！");
     };
 
-    // Excel 匯入與範本下載
     window.handleExcelUpload = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1775,10 +2267,12 @@
       XLSX.writeFile(wb, "CJ_Coins_學生名單匯入範本.xlsx");
     };
 
-    // ================= 9. 全域介面同步渲染函數 =================
+    // ================= 11. 全域介面同步渲染函數 =================
     window.refreshAllUI = () => {
-      // 班別下拉選單同步
-      const classSelectIds = ['teacher-class-filter', 'student-view-class', 'store-voucher-class-filter', 'admin-student-class-filter', 'admin-savings-class-filter'];
+      const classSelectIds = [
+        'teacher-class-filter', 'student-view-class', 'pos-student-class',
+        'store-voucher-class-filter', 'admin-student-class-filter', 'admin-savings-class-filter'
+      ];
       classSelectIds.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1789,7 +2283,6 @@
         if (currentVal) el.value = currentVal;
       });
 
-      // 店舖下拉選單同步
       ['store-manager-select', 'student-store-filter'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1799,7 +2292,6 @@
         if (prev && (prev === 'ALL' || window.appState.stores.includes(prev))) el.value = prev;
       });
 
-      // 教職員名單下拉選單
       const tSel = document.getElementById('teacher-current-select');
       if (tSel) {
         const curT = tSel.value;
@@ -1807,7 +2299,6 @@
         if (curT) tSel.value = curT;
       }
 
-      // 教職員介面渲染
       renderTeacherStudentList();
       renderReasonSelectors();
       const liveFeed = document.getElementById('teacher-live-feed');
@@ -1828,30 +2319,27 @@
         `).join('') : '<p class="text-xs text-slate-400">尚無發放紀錄</p>';
       }
 
-      // 學生介面渲染
       if (!document.getElementById('view-student').classList.contains('hidden')) {
         if (!document.getElementById('student-view-name').value) populateStudentViewNames();
         else renderStudentView();
       }
 
-      // 店長介面渲染
       if (!document.getElementById('view-store').classList.contains('hidden')) {
+        if (!document.getElementById('pos-student-select').value) populatePosStudentNames();
         renderStoreManagerView();
       }
 
-      // 管理員數據統計
       const totalCash = window.appState.students.reduce((sum, s) => sum + (s.coins || 0), 0);
-      const totalSavings = window.appState.students.reduce((sum, s) => sum + (s.savings || 0), 0);
       if (document.getElementById('stat-total-students')) document.getElementById('stat-total-students').innerText = window.appState.students.length;
-      if (document.getElementById('stat-total-teachers')) document.getElementById('stat-total-teachers').innerText = window.appState.teachers.length;
       if (document.getElementById('stat-total-cash')) document.getElementById('stat-total-cash').innerText = totalCash;
-      if (document.getElementById('stat-total-savings')) document.getElementById('stat-total-savings').innerText = totalSavings;
 
-      // 管理員各店舖營收看板
+      renderAdminRevenueStats();
+
+      const allSales = getNormalizedSalesList();
       const storeRevBox = document.getElementById('rank-store-revenues');
       if (storeRevBox) {
         storeRevBox.innerHTML = window.appState.stores.map(st => {
-          const rev = window.appState.vouchers.filter(v => v.store === st).reduce((s, v) => s + (v.price || 0), 0);
+          const rev = allSales.filter(s => s.store === st).reduce((sum, s) => sum + (s.amount || 0), 0);
           return `
             <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
               <span class="font-bold text-slate-800">🏪 ${st}</span>
@@ -1861,7 +2349,6 @@
         }).join('');
       }
 
-      // 管理員賺幣排行榜
       const topEarners = [...window.appState.students].sort((a, b) => b.coins - a.coins).slice(0, 5);
       const earnBox = document.getElementById('rank-top-earners');
       if (earnBox) {
@@ -1873,7 +2360,6 @@
         `).join('');
       }
 
-      // 管理員組織標籤渲染
       const renderChips = (elId, key) => {
         const box = document.getElementById(elId);
         if (!box) return;
@@ -1888,7 +2374,6 @@
       renderChips('admin-subjects-list', 'subjects');
       renderChips('admin-departments-list', 'departments');
 
-      // 管理員教職員與學生表格
       const tBody = document.getElementById('admin-teachers-tbody');
       if (tBody) {
         document.getElementById('admin-teacher-count').innerText = window.appState.teachers.length;
@@ -1921,7 +2406,6 @@
       };
       renderAdminStudentsTable();
 
-      // 管理員商場店舖卡片渲染
       const adminStoresBox = document.getElementById('admin-stores-list');
       if (adminStoresBox) {
         adminStoresBox.innerHTML = window.appState.stores.map(st => `
@@ -1935,25 +2419,10 @@
         `).join('');
       }
 
-      const adminStoreGrid = document.getElementById('admin-store-items-grid');
-      if (adminStoreGrid) {
-        adminStoreGrid.innerHTML = window.appState.storeItems.map(item => `
-          <div class="p-4 rounded-xl border border-slate-200 flex justify-between items-center">
-            <div>
-              <p class="font-black">${item.icon || '🎁'} ${item.name}</p>
-              <p class="text-xs font-bold text-teal-700">${item.store}</p>
-              <p class="text-xs text-slate-500">${item.price} Coins | 庫存：${item.stock}</p>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      // 管理員儲蓄與利率設定
       const rateInput = document.getElementById('admin-savings-rate-input');
       if (rateInput && document.activeElement !== rateInput) rateInput.value = window.appState.savingsRate;
       renderAdminSavingsList();
 
-      // 管理員財政存取記錄
       const audCatSel = document.getElementById('audit-category-select');
       if (audCatSel) {
         const prev = audCatSel.value;
@@ -1974,7 +2443,6 @@
         `).join('');
       }
 
-      // 管理員系統密碼欄位同步顯示
       const setTPwd = document.getElementById('setting-teacher-pwd');
       const setAPwd = document.getElementById('setting-admin-pwd');
       if (setTPwd && document.activeElement !== setTPwd) setTPwd.value = window.appState.passwords.teacher;
